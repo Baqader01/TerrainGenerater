@@ -1,54 +1,80 @@
 using UnityEngine;
-using UnityEngine.Rendering.VirtualTexturing;
 
+[RequireComponent(typeof(Camera))]
 public class FreeCamera : MonoBehaviour
 {
-    public float sensitivity = 1.0f;
-    public float minSpeed, normalSpeed, maxSpeed;
-    float currentSpeed;
+    [Header("Look")]
+    public float sensitivity = 2f;
+    public float pitchMin = -89f;
+    public float pitchMax = 89f;
+
+    [Header("Move")]
+    public float minSpeed = 2f;
+    public float normalSpeed = 6f;
+    public float maxSpeed = 20f;
+
+    float yaw;
+    float pitch;
+    bool freelook;
+
+    void Start()
+    {
+        var e = transform.eulerAngles;
+        pitch = e.x;
+        yaw = e.y;
+    }
 
     void Update()
     {
-        if(Input.GetMouseButton(1))
+        // lock/unlock once 
+        if (Input.GetMouseButtonDown(1))
         {
+            freelook = true;
             Cursor.visible = false;
             Cursor.lockState = CursorLockMode.Locked;
-            Movement();
-            Rotation();
         }
-        else
+        if (Input.GetMouseButtonUp(1))
         {
+            freelook = false;
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
         }
+
+        if (!freelook) return;
+
+        Look();
+        Move();
     }
 
-    void Rotation()
+    void Look()
     {
-        Vector3 mouseInput = new Vector3(-Input.GetAxis("Mouse Y"), Input.GetAxis("Mouse X"), 0);
+        float mx = Input.GetAxisRaw("Mouse X") * sensitivity;
+        float my = Input.GetAxisRaw("Mouse Y") * sensitivity;
 
-        transform.Rotate(mouseInput * sensitivity * Time.deltaTime * 50);
-        Vector3 eulerRotation = transform.rotation.eulerAngles;
-        transform.rotation = Quaternion.Euler(eulerRotation.x, eulerRotation.y, 0);
+        yaw += mx;
+        pitch -= my;
+        pitch = Mathf.Clamp(pitch, pitchMin, pitchMax);
+
+        transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
     }
 
-    void Movement()
+    void Move()
     {
-        Vector3 input = new Vector3(Input.GetAxis("Horizontal"), 0f, Input.GetAxis("Vertical"));
+        float speed = normalSpeed;
+        if (Input.GetKey(KeyCode.LeftShift)) speed = maxSpeed;
+        else if (Input.GetKey(KeyCode.LeftAlt)) speed = minSpeed;
 
-        if (Input.GetKey(KeyCode.LeftShift))
-        {
-            currentSpeed = maxSpeed;
-        }
-        else if (Input.GetKey(KeyCode.LeftAlt))
-        {
-            currentSpeed = minSpeed;
-        }
-        else
-        {
-            currentSpeed = normalSpeed;
-        }
+        // WASD in local space
+        float h = Input.GetAxisRaw("Horizontal");
+        float v = Input.GetAxisRaw("Vertical");
 
-        transform.Translate(input * currentSpeed * Time.deltaTime);
+        Vector3 dir = (transform.right * h + transform.forward * v);
+        if (dir.sqrMagnitude > 1f) dir.Normalize(); // avoid faster diagonal
+
+        // optional vertical controls
+        if (Input.GetKey(KeyCode.E)) dir += Vector3.up;
+        if (Input.GetKey(KeyCode.Q)) dir += Vector3.down;
+
+        transform.position += dir * speed * Time.deltaTime;
     }
 }
