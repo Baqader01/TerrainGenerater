@@ -1,104 +1,136 @@
-using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.Searcher.SearcherWindow.Alignment;
+using UnityEngine.Rendering;
 
+[RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class Chunk : MonoBehaviour
 {
-    public MeshRenderer meshRenderer;
-    public MeshFilter meshFilter;
+    MeshFilter meshFilter;
+    MeshRenderer meshRenderer;
+    Mesh mesh;
 
-    int vertexIndex = 0;
-    List<Vector3> vertices = new List<Vector3>();
-    List<int> triangles = new List<int>();
-    List<Vector2> uvs = new List<Vector2>();
-    List<Color> colors = new();
+    int vertexIndex;
 
+    readonly List<Vector3> vertices = new();
+    readonly List<int> triangles = new();
+    readonly List<Vector2> uvs = new();
+    readonly List<Color32> colors = new();
 
     byte[,,] voxelMap = new byte[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
     World world;
 
-    void Start()
+    void Awake()
     {
+        meshFilter = GetComponent<MeshFilter>();
+        meshRenderer = GetComponent<MeshRenderer>();
+
         world = FindFirstObjectByType<World>();
 
+        mesh = new Mesh { name = "ChunkMesh" };
+        mesh.indexFormat = IndexFormat.UInt32; 
+        meshFilter.sharedMesh = mesh;
+
+        // Assign the vertex-colour material
+        if (world != null && world.vertexColorMaterial != null)
+            meshRenderer.sharedMaterial = world.vertexColorMaterial;
+    }
+
+    void Start()
+    {
         PopulateVoxelMap();
-        CreateCubes();
-        CreateMesh();
+        BuildMesh();
     }
 
     void PopulateVoxelMap()
     {
-        for (int y = 0; y < VoxelData.ChunkHeight; y++)
         for (int x = 0; x < VoxelData.ChunkWidth; x++)
-        for (int z = 0; z < VoxelData.ChunkWidth; z++)
-        { 
-            voxelMap[x, y, z] = 0;
-        }
-    }
-    void CreateCubes()
-    {
-        for (int y = 0; y < VoxelData.ChunkHeight; y++)
-        for (int x = 0; x < VoxelData.ChunkWidth; x++)
-        for (int z = 0; z < VoxelData.ChunkWidth; z++)
-        {
-            var p = new Vector3Int(x, y, z);
-            if (!IsSolid(p)) continue; 
-            AddVoxelData(p);
-        } 
+            for (int z = 0; z < VoxelData.ChunkWidth; z++)
+            {
+                int surfaceY = 6; // simple flat terrain height
+
+                for (int y = 0; y < VoxelData.ChunkHeight; y++)
+                {
+                    if (y > surfaceY) voxelMap[x, y, z] = 2;           // air
+                    else if (y == surfaceY) voxelMap[x, y, z] = 0;     // grass
+                    else voxelMap[x, y, z] = 1;                        // dirt
+                }
+            }
     }
 
-    bool IsSolid (Vector3 pos)
+    bool IsSolid(Vector3Int p)
     {
-        int x = Mathf.FloorToInt(pos.x);
-        int y = Mathf.FloorToInt(pos.y);
-        int z = Mathf.FloorToInt(pos.z);
-
-        if (x < 0 || x > VoxelData.ChunkWidth  - 1 ||
-            y < 0 || y > VoxelData.ChunkHeight - 1 || 
-            z < 0 || z > VoxelData.ChunkWidth  - 1)
+        if (p.x < 0 || p.x >= VoxelData.ChunkWidth ||
+            p.y < 0 || p.y >= VoxelData.ChunkHeight ||
+            p.z < 0 || p.z >= VoxelData.ChunkWidth)
             return false;
 
-        return world.blockTypes[voxelMap[x, y, z]].isSolid;
+        return world.blockTypes[voxelMap[p.x, p.y, p.z]].isSolid;
     }
 
-    void AddVoxelData(Vector3Int position)
+    void BuildMesh()
     {
-        for (int p = 0; p < 6; p++)
+        vertices.Clear();
+        triangles.Clear();
+        uvs.Clear();
+        colors.Clear();
+        vertexIndex = 0;
+
+        for (int y = 0; y < VoxelData.ChunkHeight; y++)
+            for (int x = 0; x < VoxelData.ChunkWidth; x++)
+                for (int z = 0; z < VoxelData.ChunkWidth; z++)
+                {
+                    var p = new Vector3Int(x, y, z);
+                    if (!IsSolid(p)) continue;      // air produces nothing
+                    AddVoxel(p);
+                }
+
+        mesh.Clear();
+        mesh.SetVertices(vertices);
+        mesh.SetTriangles(triangles, 0);
+        mesh.SetUVs(0, uvs);
+        mesh.SetColors(colors);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+    }
+
+    void AddVoxel(Vector3Int position)
+    {
+        byte id = voxelMap[position.x, position.y, position.z];
+        Color32 c = world.blockTypes[id].color;
+
+        for (int face = 0; face < 6; face++)
         {
-            if (IsSolid(position + VoxelData.faceChunks[p]))
+            // neighbour solid? skip face
+            if (IsSolid(position + VoxelData.faceChecks[face]))
                 continue;
 
-            vertices.Add(position + VoxelData.voxelVerts[VoxelData.voxelTris[p, 0]]);
-            vertices.Add(position + VoxelData.voxelVerts[VoxelData.voxelTris[p, 1]]);
-            vertices.Add(position + VoxelData.voxelVerts[VoxelData.voxelTris[p, 2]]);
-            vertices.Add(position + VoxelData.voxelVerts[VoxelData.voxelTris[p, 3]]);
+            int v0 = VoxelData.voxelTris[face, 0];
+            int v1 = VoxelData.voxelTris[face, 1];
+            int v2 = VoxelData.voxelTris[face, 2];
+            int v3 = VoxelData.voxelTris[face, 3];
+
+            vertices.Add(position + VoxelData.voxelVerts[v0]);
+            vertices.Add(position + VoxelData.voxelVerts[v1]);
+            vertices.Add(position + VoxelData.voxelVerts[v2]);
+            vertices.Add(position + VoxelData.voxelVerts[v3]);
 
             uvs.Add(VoxelData.voxelUvs[0]);
             uvs.Add(VoxelData.voxelUvs[1]);
             uvs.Add(VoxelData.voxelUvs[2]);
             uvs.Add(VoxelData.voxelUvs[3]);
 
-            triangles.Add(vertexIndex);
+            // 4 vertex colours per quad
+            colors.Add(c); colors.Add(c); colors.Add(c); colors.Add(c);
+
+            // triangulation that matches the voxelTris ordering above
+            triangles.Add(vertexIndex + 0);
             triangles.Add(vertexIndex + 1);
             triangles.Add(vertexIndex + 2);
             triangles.Add(vertexIndex + 2);
             triangles.Add(vertexIndex + 1);
             triangles.Add(vertexIndex + 3);
+
             vertexIndex += 4;
         }
-    }
-
-    void CreateMesh()
-    {
-        Mesh mesh = new Mesh();
-        mesh.vertices = vertices.ToArray();
-        mesh.triangles = triangles.ToArray();
-        mesh.uv = uvs.ToArray();
-
-        mesh.RecalculateBounds();
-        mesh.RecalculateNormals();
-
-        meshFilter.mesh = mesh;
     }
 }
