@@ -473,8 +473,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72bbee02b05d5774abe77c7f37d23317, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  meshRenderer: {fileID: 695191566}
-  meshFilter: {fileID: 695191567}
 --- !u!23 &695191566
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -498,7 +496,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ea2bdd5fb71726f4aa6e388684c3e7ad, type: 2}
+  - {fileID: 2100000, guid: 034800315daa1eb4b8352145669e7a5e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -714,10 +712,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d7bff6079504b54dab740a90ed3aaf4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  material: {fileID: 0}
+  vertexColorMaterial: {fileID: 0}
   blockTypes:
-  - name: grass
+  - name: Grass
     isSolid: 1
+    color:
+      serializedVersion: 2
+      rgba: 5732959
+  - name: Dirt
+    isSolid: 1
+    color:
+      serializedVersion: 2
+      rgba: 4610671
+  - name: Air
+    isSolid: 0
+    color:
+      serializedVersion: 2
+      rgba: 0
 --- !u!4 &1580773017
 Transform:
   m_ObjectHideFlags: 0
