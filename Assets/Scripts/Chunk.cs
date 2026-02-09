@@ -5,6 +5,8 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class Chunk : MonoBehaviour
 {
+    public Vector2Int chunkCoord { get; private set; }
+
     MeshFilter meshFilter;
     MeshRenderer meshRenderer;
     Mesh mesh;
@@ -18,6 +20,23 @@ public class Chunk : MonoBehaviour
 
     byte[,,] voxelMap = new byte[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
     World world;
+
+    public void Init(World world, Vector2Int coord)
+    {
+        this.world = world;
+        this.chunkCoord = coord;
+
+        // Place this chunk in world space
+        transform.position = new Vector3(
+            coord.x * VoxelData.ChunkWidth,
+            0f,
+            coord.y * VoxelData.ChunkWidth
+        );
+
+        // Build test terrain (uses WORLD coords to prove continuity across chunks)
+        PopulateVoxelMap();
+        BuildMesh();
+    }
 
     void Awake()
     {
@@ -34,27 +53,23 @@ public class Chunk : MonoBehaviour
         if (world != null && world.vertexColorMaterial != null)
             meshRenderer.sharedMaterial = world.vertexColorMaterial;
     }
-
-    void Start()
-    {
-        PopulateVoxelMap();
-        BuildMesh();
-    }
-
     void PopulateVoxelMap()
     {
         for (int x = 0; x < VoxelData.ChunkWidth; x++)
-            for (int z = 0; z < VoxelData.ChunkWidth; z++)
-            {
-                int surfaceY = 6; // simple flat terrain height
+        for (int z = 0; z < VoxelData.ChunkWidth; z++)
+        {
+            int worldX = x + chunkCoord.x * VoxelData.ChunkWidth;
+            int worldZ = z + chunkCoord.y * VoxelData.ChunkWidth;
 
-                for (int y = 0; y < VoxelData.ChunkHeight; y++)
-                {
-                    if (y > surfaceY) voxelMap[x, y, z] = 2;           // air
-                    else if (y == surfaceY) voxelMap[x, y, z] = 0;     // grass
-                    else voxelMap[x, y, z] = 1;                        // dirt
-                }
+            int surfaceY = 4 + (worldX / 6) + (worldZ / 10); // simple ramp
+
+            for (int y = 0; y < VoxelData.ChunkHeight; y++)
+            {
+                if (y > surfaceY) voxelMap[x, y, z] = 2;           // air
+                else if (y == surfaceY) voxelMap[x, y, z] = 0;     // grass
+                else voxelMap[x, y, z] = 1;                        // dirt
             }
+        }
     }
 
     bool IsSolid(Vector3Int p)
@@ -76,13 +91,13 @@ public class Chunk : MonoBehaviour
         vertexIndex = 0;
 
         for (int y = 0; y < VoxelData.ChunkHeight; y++)
-            for (int x = 0; x < VoxelData.ChunkWidth; x++)
-                for (int z = 0; z < VoxelData.ChunkWidth; z++)
-                {
-                    var p = new Vector3Int(x, y, z);
-                    if (!IsSolid(p)) continue;      // air produces nothing
-                    AddVoxel(p);
-                }
+        for (int x = 0; x < VoxelData.ChunkWidth; x++)
+        for (int z = 0; z < VoxelData.ChunkWidth; z++)
+        {
+            var p = new Vector3Int(x, y, z);
+            if (!IsSolid(p)) continue;      // air produces nothing
+            AddVoxel(p);
+        }
 
         mesh.Clear();
         mesh.SetVertices(vertices);
