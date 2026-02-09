@@ -712,6 +712,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d7bff6079504b54dab740a90ed3aaf4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  chunkPrefab: {fileID: 695191565}
+  worldSizeInChunks: 3
   vertexColorMaterial: {fileID: 0}
   blockTypes:
   - name: Grass

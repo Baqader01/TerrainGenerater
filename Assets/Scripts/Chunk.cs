@@ -55,15 +55,22 @@ public class Chunk : MonoBehaviour
     }
     void PopulateVoxelMap()
     {
+        float offsetX = world.seed * 0.001f;
+        float offsetZ = world.seed * 0.002f;
+
         for (int x = 0; x < VoxelData.ChunkWidth; x++)
         for (int z = 0; z < VoxelData.ChunkWidth; z++)
         {
             int worldX = x + chunkCoord.x * VoxelData.ChunkWidth;
             int worldZ = z + chunkCoord.y * VoxelData.ChunkWidth;
 
-            int surfaceY = 4 + (worldX / 6) + (worldZ / 10); // simple ramp
+            float n = Mathf.PerlinNoise(
+                (worldX + offsetX) * world.noiseScale,
+                (worldZ + offsetZ) * world.noiseScale);
 
-            for (int y = 0; y < VoxelData.ChunkHeight; y++)
+            int surfaceY = world.groundHeight + Mathf.FloorToInt(n * world.heightMultiplier);
+
+                for (int y = 0; y < VoxelData.ChunkHeight; y++)
             {
                 if (y > surfaceY) voxelMap[x, y, z] = 2;           // air
                 else if (y == surfaceY) voxelMap[x, y, z] = 0;     // grass

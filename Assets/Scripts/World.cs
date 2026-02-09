@@ -14,6 +14,13 @@ public class World : MonoBehaviour
     [Header("Block Types")]
     public BlockType[] blockTypes;
 
+    [Header("Noise Settings")]
+    public int seed;
+    public float noiseScale;
+    public int groundHeight;
+    public int heightMultiplier;
+
+
     readonly Dictionary<Vector2Int, Chunk> chunks = new();
 
     private void Start()
