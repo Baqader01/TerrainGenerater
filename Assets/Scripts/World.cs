@@ -1,18 +1,15 @@
+// World.cs
 using System.Collections.Generic;
 using UnityEngine;
 
 public class World : MonoBehaviour
 {
-
     [Header("Chunk")]
     public Chunk chunkPrefab;
     public int worldSizeInChunks = 3;
 
-    [Header("Material")]
-    public Material vertexColorMaterial;
-
     [Header("Block Types")]
-    public BlockType[] blockTypes;
+    public BlockType[] blockTypes; // 0 grass, 1 dirt, 2 air
 
     [Header("Noise Settings")]
     public int seed;
@@ -20,28 +17,23 @@ public class World : MonoBehaviour
     public int groundHeight;
     public int heightMultiplier;
 
-
     readonly Dictionary<Vector2Int, Chunk> chunks = new();
 
-    private void Start()
+    void Start()
     {
-        GenerateWorlds();
+        GenerateWorld();
     }
 
-    void GenerateWorlds()
+    void GenerateWorld()
     {
         for (int z = 0; z < worldSizeInChunks; z++)
-        for (int x = 0; x < worldSizeInChunks; x++)
-        {
-            CreateChunk(new Vector2Int(x, z));
-        }
+            for (int x = 0; x < worldSizeInChunks; x++)
+                CreateChunk(new Vector2Int(x, z));
     }
 
-   public Chunk CreateChunk(Vector2Int coord)
+    public Chunk CreateChunk(Vector2Int coord)
     {
-        if(chunks.ContainsKey(coord)) return chunks[coord];
-
-        Chunk c = Instantiate(chunkPrefab, transform);
+        var c = Instantiate(chunkPrefab, transform);
         c.name = $"Chunk_{coord.x}_{coord.y}";
         c.Init(this, coord);
 
@@ -54,6 +46,6 @@ public class World : MonoBehaviour
 public class BlockType
 {
     public string name;
-    public bool isSolid;
-    public Color32 color;
+    public bool isSolid = true;
+    public Material material;
 }

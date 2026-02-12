@@ -7,54 +7,66 @@ public class Chunk : MonoBehaviour
 {
     public Vector2Int chunkCoord { get; private set; }
 
-    MeshFilter meshFilter;
-    MeshRenderer meshRenderer;
+    MeshFilter filter;
+    MeshRenderer renderer;
     Mesh mesh;
 
     int vertexIndex;
 
     readonly List<Vector3> vertices = new();
-    readonly List<int> triangles = new();
     readonly List<Vector2> uvs = new();
-    readonly List<Color32> colors = new();
+    List<int>[] submeshTris;
 
-    byte[,,] voxelMap = new byte[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
+    byte[,,] voxelMap;
     World world;
+
+    void Awake()
+    {
+        filter = GetComponent<MeshFilter>();
+        renderer = GetComponent<MeshRenderer>();
+
+        mesh = new Mesh { name = "ChunkMesh" };
+        mesh.indexFormat = IndexFormat.UInt32;
+        filter.sharedMesh = mesh;
+
+        voxelMap = new byte[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
+    }
 
     public void Init(World world, Vector2Int coord)
     {
         this.world = world;
-        this.chunkCoord = coord;
+        chunkCoord = coord;
 
-        // Place this chunk in world space
         transform.position = new Vector3(
             coord.x * VoxelData.ChunkWidth,
             0f,
             coord.y * VoxelData.ChunkWidth
         );
 
-        // Build test terrain (uses WORLD coords to prove continuity across chunks)
-        PopulateVoxelMap();
+        SetupMaterials();
+        PopulateVoxelMap_Perlin();
         BuildMesh();
     }
 
-    void Awake()
+    void SetupMaterials()
     {
-        meshFilter = GetComponent<MeshFilter>();
-        meshRenderer = GetComponent<MeshRenderer>();
+        int count = world.blockTypes.Length;
 
-        world = FindFirstObjectByType<World>();
+        submeshTris = new List<int>[count];
+        for (int i = 0; i < count; i++)
+            submeshTris[i] = new List<int>();
 
-        mesh = new Mesh { name = "ChunkMesh" };
-        mesh.indexFormat = IndexFormat.UInt32; 
-        meshFilter.sharedMesh = mesh;
+        var mats = new Material[count];
+        for (int i = 0; i < count; i++)
+            mats[i] = world.blockTypes[i].material;
 
-        // Assign the vertex-colour material
-        if (world != null && world.vertexColorMaterial != null)
-            meshRenderer.sharedMaterial = world.vertexColorMaterial;
+        renderer.sharedMaterials = mats;
     }
-    void PopulateVoxelMap()
+
+    void PopulateVoxelMap_Perlin()
     {
+        float scale = Mathf.Max(world.noiseScale, 0.0001f);
+
         float offsetX = world.seed * 0.001f;
         float offsetZ = world.seed * 0.002f;
 
@@ -65,16 +77,18 @@ public class Chunk : MonoBehaviour
             int worldZ = z + chunkCoord.y * VoxelData.ChunkWidth;
 
             float n = Mathf.PerlinNoise(
-                (worldX + offsetX) * world.noiseScale,
-                (worldZ + offsetZ) * world.noiseScale);
+                (worldX + offsetX) * scale,
+                (worldZ + offsetZ) * scale
+            );
 
             int surfaceY = world.groundHeight + Mathf.FloorToInt(n * world.heightMultiplier);
+            surfaceY = Mathf.Clamp(surfaceY, 0, VoxelData.ChunkHeight - 1);
 
-                for (int y = 0; y < VoxelData.ChunkHeight; y++)
+            for (int y = 0; y < VoxelData.ChunkHeight; y++)
             {
-                if (y > surfaceY) voxelMap[x, y, z] = 2;           // air
-                else if (y == surfaceY) voxelMap[x, y, z] = 0;     // grass
-                else voxelMap[x, y, z] = 1;                        // dirt
+                if (y > surfaceY) voxelMap[x, y, z] = 2;       // air
+                else if (y == surfaceY) voxelMap[x, y, z] = 0; // grass
+                else voxelMap[x, y, z] = 1;                    // dirt
             }
         }
     }
@@ -86,31 +100,37 @@ public class Chunk : MonoBehaviour
             p.z < 0 || p.z >= VoxelData.ChunkWidth)
             return false;
 
-        return world.blockTypes[voxelMap[p.x, p.y, p.z]].isSolid;
+        byte id = voxelMap[p.x, p.y, p.z];
+        return world.blockTypes[id].isSolid;
     }
 
     void BuildMesh()
     {
         vertices.Clear();
-        triangles.Clear();
         uvs.Clear();
-        colors.Clear();
         vertexIndex = 0;
 
+        for (int i = 0; i < submeshTris.Length; i++)
+            submeshTris[i].Clear();
+
         for (int y = 0; y < VoxelData.ChunkHeight; y++)
-        for (int x = 0; x < VoxelData.ChunkWidth; x++)
-        for (int z = 0; z < VoxelData.ChunkWidth; z++)
-        {
-            var p = new Vector3Int(x, y, z);
-            if (!IsSolid(p)) continue;      // air produces nothing
-            AddVoxel(p);
-        }
+            for (int x = 0; x < VoxelData.ChunkWidth; x++)
+                for (int z = 0; z < VoxelData.ChunkWidth; z++)
+                {
+                    var p = new Vector3Int(x, y, z);
+                    if (!IsSolid(p)) continue;
+                    AddVoxel(p);
+                }
 
         mesh.Clear();
+        mesh.subMeshCount = submeshTris.Length;
+
         mesh.SetVertices(vertices);
-        mesh.SetTriangles(triangles, 0);
         mesh.SetUVs(0, uvs);
-        mesh.SetColors(colors);
+
+        for (int i = 0; i < submeshTris.Length; i++)
+            mesh.SetTriangles(submeshTris[i], i);
+
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
     }
@@ -118,11 +138,10 @@ public class Chunk : MonoBehaviour
     void AddVoxel(Vector3Int position)
     {
         byte id = voxelMap[position.x, position.y, position.z];
-        Color32 c = world.blockTypes[id].color;
+        var t = submeshTris[id];
 
         for (int face = 0; face < 6; face++)
         {
-            // neighbour solid? skip face
             if (IsSolid(position + VoxelData.faceChecks[face]))
                 continue;
 
@@ -141,16 +160,13 @@ public class Chunk : MonoBehaviour
             uvs.Add(VoxelData.voxelUvs[2]);
             uvs.Add(VoxelData.voxelUvs[3]);
 
-            // 4 vertex colours per quad
-            colors.Add(c); colors.Add(c); colors.Add(c); colors.Add(c);
+            t.Add(vertexIndex + 0);
+            t.Add(vertexIndex + 1);
+            t.Add(vertexIndex + 2);
 
-            // triangulation that matches the voxelTris ordering above
-            triangles.Add(vertexIndex + 0);
-            triangles.Add(vertexIndex + 1);
-            triangles.Add(vertexIndex + 2);
-            triangles.Add(vertexIndex + 2);
-            triangles.Add(vertexIndex + 1);
-            triangles.Add(vertexIndex + 3);
+            t.Add(vertexIndex + 2);
+            t.Add(vertexIndex + 1);
+            t.Add(vertexIndex + 3);
 
             vertexIndex += 4;
         }
