@@ -26,6 +26,8 @@ public class World : MonoBehaviour
 
     void GenerateWorld()
     {
+        chunks.Clear();
+
         for (int z = 0; z < worldSizeInChunks; z++)
             for (int x = 0; x < worldSizeInChunks; x++)
                 CreateChunk(new Vector2Int(x, z));

@@ -43,6 +43,10 @@ public class Chunk : MonoBehaviour
             coord.y * VoxelData.ChunkWidth
         );
 
+        Regenerate();
+    }
+    void Regenerate()
+    {
         SetupMaterials();
         PopulateVoxelMap_Perlin();
         BuildMesh();
