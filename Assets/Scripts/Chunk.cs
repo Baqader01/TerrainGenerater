@@ -45,10 +45,10 @@ public class Chunk : MonoBehaviour
 
         Regenerate();
     }
-    void Regenerate()
+    public void Regenerate()
     {
         SetupMaterials();
-        PopulateVoxelMap_Perlin();
+        PopulateVoxelMap();
         BuildMesh();
     }
 
@@ -67,12 +67,16 @@ public class Chunk : MonoBehaviour
         renderer.sharedMaterials = mats;
     }
 
-    void PopulateVoxelMap_Perlin()
+    void PopulateVoxelMap()
     {
         float scale = Mathf.Max(world.noiseScale, 0.0001f);
 
         float offsetX = world.seed * 0.001f;
         float offsetZ = world.seed * 0.002f;
+
+        const byte GRASS = 2;
+        const byte Dirt = 1;
+        const byte Air = 0;
 
         for (int x = 0; x < VoxelData.ChunkWidth; x++)
         for (int z = 0; z < VoxelData.ChunkWidth; z++)
@@ -80,21 +84,24 @@ public class Chunk : MonoBehaviour
             int worldX = x + chunkCoord.x * VoxelData.ChunkWidth;
             int worldZ = z + chunkCoord.y * VoxelData.ChunkWidth;
 
-            float n = Mathf.PerlinNoise(
-                (worldX + offsetX) * scale,
-                (worldZ + offsetZ) * scale
-            );
+            float n = Mathf.PerlinNoise((worldX + offsetX) * scale, (worldZ + offsetZ) * scale);
 
             int surfaceY = world.groundHeight + Mathf.FloorToInt(n * world.heightMultiplier);
             surfaceY = Mathf.Clamp(surfaceY, 0, VoxelData.ChunkHeight - 1);
 
             for (int y = 0; y < VoxelData.ChunkHeight; y++)
             {
-                if (y > surfaceY) voxelMap[x, y, z] = 2;       // air
-                else if (y == surfaceY) voxelMap[x, y, z] = 0; // grass
-                else voxelMap[x, y, z] = 1;                    // dirt
+                //reset blocks to air
+                voxelMap[x, y, z] = Air;
             }
-        }
+
+            for (int y = 0; y < surfaceY; y++)
+            {
+                voxelMap[x, y, z] = Dirt; // dirt
+            }
+
+             voxelMap[x, surfaceY, z] = GRASS;
+          }
     }
 
     bool IsSolid(Vector3Int p)

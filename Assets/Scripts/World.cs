@@ -24,7 +24,7 @@ public class World : MonoBehaviour
         GenerateWorld();
     }
 
-    void GenerateWorld()
+    public void GenerateWorld()
     {
         chunks.Clear();
 
@@ -41,6 +41,14 @@ public class World : MonoBehaviour
 
         chunks.Add(coord, c);
         return c;
+    }
+
+    public void RegenerateWorld()
+    {
+        foreach(var c in chunks)
+        {
+            c.Value.Regenerate();
+        }
     }
 }
 
