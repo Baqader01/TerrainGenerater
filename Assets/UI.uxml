@@ -1,9 +1,10 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/screen.uss?fileID=7433441132597879392&amp;guid=1f8ea9515a713f0468abd10038752535&amp;type=3#screen" />
     <ui:VisualElement name="Panel" class="panel">
-        <ui:IntegerField label="Seed" class="field" name="Seed" value="12345" />
-        <ui:Slider label="Noise Scale" class="field" value="0.05" high-value="0.15" name="Noise_Scale" fill="true" low-value="0.01"/>
-        <ui:SliderInt label="Ground Height" class="field" value="15" high-value="30" name="Ground_Height" fill="true" low-value="1"/>
-        <ui:SliderInt label="Height Multiplier" class="field" value="15" high-value="30" name="Height_Multiplier" fill="true" low-value="1"/>
+        <ui:IntegerField label="Seed" name="Seed" value="12345" class="field" />
+        <ui:Slider label="Noise Scale" value="0.05" high-value="0.15" name="Noise_Scale" fill="true" low-value="0.01" class="field" />
+        <ui:SliderInt label="Ground Height" value="15" high-value="30" name="Ground_Height" fill="true" low-value="1" class="field" />
+        <ui:SliderInt label="Height Multiplier" value="15" high-value="30" name="Height_Multiplier" fill="true" low-value="1" class="field" />
+        <ui:Button text="Export" style="white-space: nowrap; -unity-text-align: upper-left; text-overflow: clip;" />
     </ui:VisualElement>
 </ui:UXML>

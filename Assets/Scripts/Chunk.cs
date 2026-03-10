@@ -71,8 +71,8 @@ public class Chunk : MonoBehaviour
     {
         float scale = Mathf.Max(world.noiseScale, 0.0001f);
 
-        float offsetX = world.seed * 0.001f;
-        float offsetZ = world.seed * 0.002f;
+        float offsetX = world.OffsetX;
+        float offsetZ = world.OffsetZ;
 
         const byte GRASS = 2;
         const byte Dirt = 1;

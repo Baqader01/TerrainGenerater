@@ -37,7 +37,6 @@ public class World : MonoBehaviour
 
     public void GenerateWorld()
     {
-        RecomputeNoiseOffsets();
         for (int z = 0; z < worldSizeInChunks; z++)
             for (int x = 0; x < worldSizeInChunks; x++)
                 CreateChunk(new Vector2Int(x, z));
@@ -55,13 +54,20 @@ public class World : MonoBehaviour
 
     public void RegenerateWorld()
     {
+        RecomputeNoiseOffsets();
+
         foreach(var c in chunks)
         {
             c.Value.Regenerate();
         }
     }
 
-    float offsetX, offsetZ;
+    private float offsetX;
+    private float offsetZ;
+
+    public float OffsetX => offsetX;
+    public float OffsetZ => offsetZ;
+
     public void RecomputeNoiseOffsets()
     {
         var prng = new System.Random(seed);
