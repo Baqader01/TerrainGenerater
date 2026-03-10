@@ -585,19 +585,25 @@ MonoBehaviour:
   chunkPrefab: {fileID: 695191565}
   worldSizeInChunks: 3
   blockTypes:
-  - name: Grass
-    isSolid: 1
-    material: {fileID: 2100000, guid: ad96852a77581e945a41b6f4ab5dfa97, type: 2}
-  - name: Dirt
-    isSolid: 1
-    material: {fileID: 2100000, guid: e6bae6428ce0b9b4bb0499bd5a13cfc0, type: 2}
   - name: Air
     isSolid: 0
     material: {fileID: 2100000, guid: e6bae6428ce0b9b4bb0499bd5a13cfc0, type: 2}
+  - name: Dirt
+    isSolid: 1
+    material: {fileID: 2100000, guid: e6bae6428ce0b9b4bb0499bd5a13cfc0, type: 2}
+  - name: Grass
+    isSolid: 1
+    material: {fileID: 2100000, guid: ad96852a77581e945a41b6f4ab5dfa97, type: 2}
   seed: 1
   noiseScale: 0.08
   groundHeight: 4
   heightMultiplier: 12
+  octaves: 4
+  persistence: 0.5
+  lacunarity: 2
+  useDomainWarp: 0
+  warpFrequency: 0.02
+  warpAmplitude: 12
 --- !u!4 &1580773017
 Transform:
   m_ObjectHideFlags: 0

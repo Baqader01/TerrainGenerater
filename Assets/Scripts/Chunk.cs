@@ -43,11 +43,11 @@ public class Chunk : MonoBehaviour
             coord.y * VoxelData.ChunkWidth
         );
 
+        SetupMaterials();
         Regenerate();
     }
     public void Regenerate()
     {
-        SetupMaterials();
         PopulateVoxelMap();
         BuildMesh();
     }
@@ -84,8 +84,7 @@ public class Chunk : MonoBehaviour
             int worldX = x + chunkCoord.x * VoxelData.ChunkWidth;
             int worldZ = z + chunkCoord.y * VoxelData.ChunkWidth;
 
-            float n = Mathf.PerlinNoise((worldX + offsetX) * scale, (worldZ + offsetZ) * scale);
-
+            float n = world.SampleHeight01(worldX, worldZ);
             int surfaceY = world.groundHeight + Mathf.FloorToInt(n * world.heightMultiplier);
             surfaceY = Mathf.Clamp(surfaceY, 0, VoxelData.ChunkHeight - 1);
 

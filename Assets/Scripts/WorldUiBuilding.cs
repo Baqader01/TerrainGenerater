@@ -28,9 +28,13 @@ public class WorldUIBinding : MonoBehaviour
         noiseScaleSlider = root.Q<Slider>("Noise_Scale");
         groundHeightSlider = root.Q<SliderInt>("Ground_Height");
         heightMultiplierSlider = root.Q<SliderInt>("Height_Multiplier");
-        applyButton = root.Q<Button>("Apply");
 
-        // Safety: ensure sliders match your chunk height
+        // keyboard cant mess up sliders
+        noiseScaleSlider.focusable = false;
+        groundHeightSlider.focusable = false;
+        heightMultiplierSlider.focusable = false;
+
+        // ensure sliders match chunk height
         groundHeightSlider.highValue = Mathf.Max(1, VoxelData.ChunkHeight - 2);
 
         // Initialise UI from World values
@@ -60,14 +64,6 @@ public class WorldUIBinding : MonoBehaviour
             world.heightMultiplier = evt.newValue;
             ScheduleRegen();
         });
-
-        applyButton.clicked += () =>
-        {
-            // Forces regen immediately
-            PushToWorld();
-            world.RegenerateWorld();
-            pendingRegen = false;
-        };
     }
 
     void Update()
