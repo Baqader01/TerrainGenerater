@@ -22,3 +22,9 @@
 .panel .unity-base-field__label {
     color: white;
 }
+
+.button{
+	white-space: nowrap; 
+	-unity-text-align: upper-left; 
+	text-overflow: clip;
+}
