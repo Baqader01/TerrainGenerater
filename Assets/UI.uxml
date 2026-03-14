@@ -5,6 +5,7 @@
         <ui:Slider label="Noise Scale" value="0.05" high-value="0.15" name="Noise_Scale" fill="true" low-value="0.01" class="field" />
         <ui:SliderInt label="Ground Height" value="15" high-value="30" name="Ground_Height" fill="true" low-value="1" class="field" />
         <ui:SliderInt label="Height Multiplier" value="15" high-value="30" name="Height_Multiplier" fill="true" low-value="1" class="field" />
-        <ui:Button text="Export" style="white-space: nowrap; -unity-text-align: upper-left; text-overflow: clip;" />
+        <ui:DropdownField name="Noise_Algorithm" label="Noise Algorithm" class="field" />
+        <ui:Button text="Export" name="Export" style="white-space: nowrap; -unity-text-align: upper-left; text-overflow: clip;" />
     </ui:VisualElement>
 </ui:UXML>

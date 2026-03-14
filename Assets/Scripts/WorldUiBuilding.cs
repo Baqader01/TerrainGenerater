@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,7 +11,8 @@ public class WorldUIBinding : MonoBehaviour
     Slider noiseScaleSlider;
     SliderInt groundHeightSlider;
     SliderInt heightMultiplierSlider;
-    Button applyButton;
+    DropdownField noiseAlgoDropdown;
+
 
     //Rebuild after user stops moving sliders for a short moment
     [SerializeField] private bool liveUpdate = true;
@@ -23,6 +26,28 @@ public class WorldUIBinding : MonoBehaviour
         if (!world) world = FindFirstObjectByType<World>();
 
         var root = GetComponent<UIDocument>().rootVisualElement;
+
+        noiseAlgoDropdown = root.Q<DropdownField>("Noise_Algorithm");
+
+        // Set options
+        noiseAlgoDropdown.choices = new List<string> { "Perlin", "Simplex" };
+
+        // Init from world
+        noiseAlgoDropdown.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
+
+        // On change
+        noiseAlgoDropdown.RegisterValueChangedCallback(evt =>
+        {
+            Debug.Log($"Dropdown changed to: {evt.newValue}");
+
+            if (Enum.TryParse(evt.newValue, out NoiseAlgorithm algo))
+                world.noiseAlgorithm = algo;
+
+            Debug.Log($"World noiseAlgorithm is now: {world.noiseAlgorithm}");
+
+            // Force regen immediately just to test
+            world.RegenerateWorld();
+        });
 
         seedField = root.Q<IntegerField>("Seed");
         noiseScaleSlider = root.Q<Slider>("Noise_Scale");

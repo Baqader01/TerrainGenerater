@@ -1,6 +1,12 @@
-// World.cs
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+
+public enum NoiseAlgorithm
+{
+    Perlin,
+    Simplex
+}
 
 public class World : MonoBehaviour
 {
@@ -12,31 +18,54 @@ public class World : MonoBehaviour
     public BlockType[] blockTypes;
 
     [Header("Noise Settings")]
-    public int seed;
-    public float noiseScale;
-    public int groundHeight;
-    public int heightMultiplier;
+    public int seed = 12345;
+    public float noiseScale = 0.05f;
+    public int groundHeight = 15;
+    public int heightMultiplier = 15;
+
+    [Header("Noise Algorithm")]
+    public NoiseAlgorithm noiseAlgorithm = NoiseAlgorithm.Perlin;
 
     [Header("Noise (fBm)")]
-    public int octaves = 4;              // 3–6 is typical
-    [Range(0.1f, 0.9f)] public float persistence = 0.5f;  // amplitude drop per octave
-    public float lacunarity = 2.0f;      // frequency multiplier per octave
+    public int octaves = 4;
+    [Range(0.1f, 0.9f)] public float persistence = 0.5f;
+    public float lacunarity = 2.0f;
 
     [Header("Noise (Warp)")]
     public bool useDomainWarp = false;
-    public float warpFrequency = 0.02f;  // separate from noiseScale
-    public float warpAmplitude = 12f;    // in voxel units
+    public float warpFrequency = 0.02f;
+    public float warpAmplitude = 12f;
 
-    readonly Dictionary<Vector2Int, Chunk> chunks = new();
+    private readonly Dictionary<Vector2Int, Chunk> chunks = new();
+
+    // ONE definition only:
+    public float OffsetX { get; private set; }
+    public float OffsetZ { get; private set; }
+
+    private SimplexNoise2D simplex;
 
     void Start()
     {
-        RecomputeNoiseOffsets();
+        RecomputeNoiseState();
         GenerateWorld();
+    }
+
+    public void RecomputeNoiseState()
+    {
+        var prng = new System.Random(seed);
+        OffsetX = prng.Next(-100000, 100000);
+        OffsetZ = prng.Next(-100000, 100000);
+
+        simplex ??= new SimplexNoise2D();
+        simplex.SetSeed(seed); 
     }
 
     public void GenerateWorld()
     {
+        foreach (var kvp in chunks)
+            if (kvp.Value) Destroy(kvp.Value.gameObject);
+        chunks.Clear();
+
         for (int z = 0; z < worldSizeInChunks; z++)
             for (int x = 0; x < worldSizeInChunks; x++)
                 CreateChunk(new Vector2Int(x, z));
@@ -54,33 +83,32 @@ public class World : MonoBehaviour
 
     public void RegenerateWorld()
     {
-        RecomputeNoiseOffsets();
-
-        foreach(var c in chunks)
-        {
+        RecomputeNoiseState();
+        foreach (var c in chunks)
             c.Value.Regenerate();
-        }
     }
 
-    private float offsetX;
-    private float offsetZ;
-
-    public float OffsetX => offsetX;
-    public float OffsetZ => offsetZ;
-
-    public void RecomputeNoiseOffsets()
+    public float SampleNoise01(int worldX, int worldZ)
     {
-        var prng = new System.Random(seed);
-        offsetX = prng.Next(-100000, 100000);
-        offsetZ = prng.Next(-100000, 100000);
+        float freq = Mathf.Max(noiseScale, 0.0001f);
+
+        float x = (worldX + OffsetX) * freq;
+        float z = (worldZ + OffsetZ) * freq;
+
+        switch (noiseAlgorithm)
+        {
+            case NoiseAlgorithm.Simplex:
+                return simplex.Evaluate(x, z) * 0.5f + 0.5f; 
+            case NoiseAlgorithm.Perlin:
+            default:
+                return Mathf.PerlinNoise(x, z);
+        }
     }
 
     public float SampleHeight01(int worldX, int worldZ)
     {
-        // Base frequency
         float baseFreq = Mathf.Max(noiseScale, 0.0001f);
 
-        // Optional: domain warp to break up obvious Perlin structure
         float x = worldX;
         float z = worldZ;
 
@@ -88,23 +116,23 @@ public class World : MonoBehaviour
         {
             float wf = Mathf.Max(warpFrequency, 0.00001f);
 
-            // two different warp noises so we don't warp equally in X and Z
-            float wx = (Mathf.PerlinNoise((x + offsetX) * wf, (z + offsetZ) * wf) * 2f - 1f) * warpAmplitude;
-            float wz = (Mathf.PerlinNoise((x + offsetX + 1337f) * wf, (z + offsetZ + 7331f) * wf) * 2f - 1f) * warpAmplitude;
+            float wx = (Mathf.PerlinNoise((x + OffsetX) * wf, (z + OffsetZ) * wf) * 2f - 1f) * warpAmplitude;
+            float wz = (Mathf.PerlinNoise((x + OffsetX + 1337f) * wf, (z + OffsetZ + 7331f) * wf) * 2f - 1f) * warpAmplitude;
 
             x += wx;
             z += wz;
         }
 
-        // multiple octaves of Perlin
         float sum = 0f;
         float amp = 1f;
         float freq = baseFreq;
         float norm = 0f;
 
-        for (int i = 0; i < octaves; i++)
+        int o = Mathf.Clamp(octaves, 1, 12);
+
+        for (int i = 0; i < o; i++)
         {
-            float n = Mathf.PerlinNoise((x + offsetX) * freq, (z + offsetZ) * freq); 
+            float n = SampleNoise01(worldX, worldZ);
             sum += n * amp;
             norm += amp;
 
@@ -112,7 +140,7 @@ public class World : MonoBehaviour
             freq *= lacunarity;
         }
 
-        return sum / Mathf.Max(norm, 0.0001f); 
+        return sum / Mathf.Max(norm, 0.0001f);
     }
 }
 
