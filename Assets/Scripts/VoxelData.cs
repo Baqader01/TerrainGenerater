@@ -3,7 +3,7 @@ using UnityEngine;
 public static class VoxelData
 {
     public const int ChunkWidth  = 16;
-    public const int ChunkHeight = 16;
+    public const int ChunkHeight = 32;
 
     public static readonly Vector3[] voxelVerts =
     {

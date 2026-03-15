@@ -2,10 +2,11 @@
     <Style src="project://database/Assets/screen.uss?fileID=7433441132597879392&amp;guid=1f8ea9515a713f0468abd10038752535&amp;type=3#screen" />
     <ui:VisualElement name="Panel" class="panel">
         <ui:IntegerField label="Seed" name="Seed" class="field" />
-        <ui:Slider label="Noise Scale" name="Noise_Scale" fill="true" class="field" />
-        <ui:SliderInt label="Ground Height" name="Ground_Height" fill="true" class="field" />
-        <ui:SliderInt label="Height Multiplier" name="Height_Multiplier" fill="true" class="field" />
+        <ui:Slider label="Noise Scale" name="Noise_Scale" fill="true" class="field" low-value="0.01" high-value="0.15" />
+        <ui:SliderInt label="Ground Height" name="Ground_Height" fill="true" class="field" low-value="1" high-value="30" />
+        <ui:SliderInt label="Height Multiplier" name="Height_Multiplier" fill="true" class="field" low-value="1" high-value="30" />
         <ui:DropdownField name="Noise_Algorithm" label="Noise Algorithm" class="field" />
-        <ui:Button text="Export" name="Export" class="button"/>
+        <ui:Button text="Export" name="Export_Button" class="button" />
     </ui:VisualElement>
+    <ui:Tab label="Tab" />
 </ui:UXML>

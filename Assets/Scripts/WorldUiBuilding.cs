@@ -12,6 +12,7 @@ public class WorldUIBinding : MonoBehaviour
     SliderInt groundHeightSlider;
     SliderInt heightMultiplierSlider;
     DropdownField noiseAlgoDropdown;
+    Button exportButton;
 
 
     //Rebuild after user stops moving sliders for a short moment
@@ -31,6 +32,7 @@ public class WorldUIBinding : MonoBehaviour
         noiseScaleSlider = root.Q<Slider>("Noise_Scale");
         groundHeightSlider = root.Q<SliderInt>("Ground_Height");
         heightMultiplierSlider = root.Q<SliderInt>("Height_Multiplier");
+        exportButton = root.Q<Button>("Export_Button");
 
         //noise algorithms
         noiseAlgoDropdown.choices = new List<string> { "Perlin", "Simplex" };
@@ -39,15 +41,15 @@ public class WorldUIBinding : MonoBehaviour
         {
             if (Enum.TryParse(evt.newValue, out NoiseAlgorithm algo))
                 world.noiseAlgorithm = algo;
+
+            // Force regen immediately
+            world.RegenerateWorld();
         });
 
         // keyboard cant mess up sliders
         noiseScaleSlider.focusable = false;
         groundHeightSlider.focusable = false;
         heightMultiplierSlider.focusable = false;
-
-        // ensure sliders match chunk height
-        groundHeightSlider.highValue = Mathf.Max(1, VoxelData.ChunkHeight - 2);
 
         PullFromWorld();
 
@@ -75,6 +77,14 @@ public class WorldUIBinding : MonoBehaviour
             world.heightMultiplier = evt.newValue;
             ScheduleRegen();
         });
+
+
+        exportButton.clicked += () =>
+        {
+            PushToWorld();
+            world.RegenerateWorld();
+            HeightmapExporter.ExportPng(world);
+        };
     }
 
     void Update()
@@ -99,5 +109,13 @@ public class WorldUIBinding : MonoBehaviour
         noiseScaleSlider.SetValueWithoutNotify(world.noiseScale);
         groundHeightSlider.SetValueWithoutNotify(world.groundHeight);
         heightMultiplierSlider.SetValueWithoutNotify(world.heightMultiplier);
+    }
+
+    void PushToWorld()
+    {
+        world.seed = seedField.value;
+        world.noiseScale = noiseScaleSlider.value;
+        world.groundHeight = groundHeightSlider.value;
+        world.heightMultiplier = heightMultiplierSlider.value;
     }
 }

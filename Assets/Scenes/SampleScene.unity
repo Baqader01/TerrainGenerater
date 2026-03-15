@@ -596,8 +596,9 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: ad96852a77581e945a41b6f4ab5dfa97, type: 2}
   seed: 1
   noiseScale: 0.08
-  groundHeight: 4
-  heightMultiplier: 12
+  groundHeight: 30
+  heightMultiplier: 15
+  noiseAlgorithm: 0
   octaves: 4
   persistence: 0.5
   lacunarity: 2
@@ -688,7 +689,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   world: {fileID: 0}
-  liveUpdate: 1
   debounceSeconds: 0.12
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
