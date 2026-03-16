@@ -587,7 +587,7 @@ MonoBehaviour:
   blockTypes:
   - name: Air
     isSolid: 0
-    material: {fileID: 2100000, guid: e6bae6428ce0b9b4bb0499bd5a13cfc0, type: 2}
+    material: {fileID: 0}
   - name: Dirt
     isSolid: 1
     material: {fileID: 2100000, guid: e6bae6428ce0b9b4bb0499bd5a13cfc0, type: 2}
@@ -596,7 +596,7 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: ad96852a77581e945a41b6f4ab5dfa97, type: 2}
   seed: 1
   noiseScale: 0.08
-  groundHeight: 30
+  groundHeight: 15
   heightMultiplier: 15
   noiseAlgorithm: 0
   octaves: 4
