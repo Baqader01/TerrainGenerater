@@ -2,11 +2,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum NoiseAlgorithm
-{
-    Perlin,
-    Simplex
-}
+public enum NoiseAlgorithm { Perlin, Simplex }
+public enum NoiseStyle { Normal, Ridged, WorleyMask }
 
 public class World : MonoBehaviour
 {
@@ -23,19 +20,25 @@ public class World : MonoBehaviour
     public int groundHeight = 15;
     public int heightMultiplier = 15;
 
-    [Header("Noise Algorithm")]
+    [Header("Noise Mode")]
     public NoiseAlgorithm noiseAlgorithm = NoiseAlgorithm.Perlin;
-
-    [Header("Noise (fBm)")]
     public bool useFBM = true;
+    public NoiseStyle noiseStyle = NoiseStyle.Normal;
+
+    [Header("fBm")]
     public int octaves = 4;
     [Range(0.1f, 0.9f)] public float persistence = 0.5f;
     public float lacunarity = 2.0f;
 
-    [Header("Noise (Warp)")]
+    [Header("Domain Warp")]
     public bool useDomainWarp = false;
     public float warpFrequency = 0.02f;
     public float warpAmplitude = 12f;
+
+    [Header("Worley (for WorleyMask)")]
+    public float worleyFrequency = 0.06f;     // cells per voxel-unit
+    [Range(0f, 2f)] public float worleyStrength = 1.0f; // how much mask affects height
+    [Range(0f, 1f)] public float worleyJitter = 1.0f;   // 1 = random in cell, 0 = cell center
 
     private readonly Dictionary<Vector2Int, Chunk> chunks = new();
 
@@ -76,7 +79,6 @@ public class World : MonoBehaviour
         var c = Instantiate(chunkPrefab, transform);
         c.name = $"Chunk_{coord.x}_{coord.y}";
         c.Init(this, coord);
-
         chunks.Add(coord, c);
         return c;
     }
@@ -88,15 +90,7 @@ public class World : MonoBehaviour
             c.Value.Regenerate();
     }
 
-    public float SampleNoise01(int worldX, int worldZ)
-    {
-        float freq = Mathf.Max(noiseScale, 0.0001f);
-        float sx = (worldX + OffsetX) * freq;
-        float sz = (worldZ + OffsetZ) * freq;
-        return BaseNoise01Scaled(sx, sz);
-    }
-
-    // Height sampler
+    // ---- Public sampler used by Chunk ----
     public float SampleHeight01(int worldX, int worldZ)
     {
         float baseFreq = Mathf.Max(noiseScale, 0.0001f);
@@ -115,15 +109,48 @@ public class World : MonoBehaviour
             z += wz;
         }
 
-        // ✅ Toggle OFF: single octave
-        if (!useFBM)
-            return BaseNoise01Scaled((x + OffsetX) * baseFreq, (z + OffsetZ) * baseFreq);
+        switch (noiseStyle)
+        {
+            case NoiseStyle.Ridged:
+                return Ridged01(x, z, baseFreq);
 
-        // ✅ Toggle ON: proper fBm
-        float sum = 0f;
-        float amp = 1f;
-        float freq = baseFreq;
-        float norm = 0f;
+            case NoiseStyle.WorleyMask:
+                {
+                    float baseN = useFBM ? FBM01(x, z, baseFreq) : BaseNoise01Scaled((x + OffsetX) * baseFreq, (z + OffsetZ) * baseFreq);
+
+                    float wf = Mathf.Max(worleyFrequency, 0.00001f);
+                    float w = WorleyF1_01((x + OffsetX) * wf, (z + OffsetZ) * wf, seed, worleyJitter); // 0..1 (0 near feature)
+                    float mask = 1f - w; // 1 near feature, 0 far
+
+                    // Modulate height with the mask
+                    float t = Mathf.Clamp01(mask * worleyStrength);
+                    float outN = Mathf.Lerp(baseN * 0.6f, baseN * 1.4f, t);
+                    return Mathf.Clamp01(outN);
+                }
+
+            case NoiseStyle.Normal:
+            default:
+                return useFBM ? FBM01(x, z, baseFreq)
+                              : BaseNoise01Scaled((x + OffsetX) * baseFreq, (z + OffsetZ) * baseFreq);
+        }
+    }
+
+    // ---- Core noise helpers ----
+    private float BaseNoise01Scaled(float sx, float sz)
+    {
+        switch (noiseAlgorithm)
+        {
+            case NoiseAlgorithm.Simplex:
+                return simplex.Evaluate(sx, sz) * 0.5f + 0.5f;
+            case NoiseAlgorithm.Perlin:
+            default:
+                return Mathf.PerlinNoise(sx, sz);
+        }
+    }
+
+    private float FBM01(float x, float z, float baseFreq)
+    {
+        float sum = 0f, amp = 1f, freq = baseFreq, norm = 0f;
 
         int o = Mathf.Clamp(octaves, 1, 12);
         float p = Mathf.Clamp(persistence, 0.05f, 0.95f);
@@ -142,16 +169,107 @@ public class World : MonoBehaviour
         return sum / Mathf.Max(norm, 0.0001f);
     }
 
-    private float BaseNoise01Scaled(float sx, float sz)
+    private float Ridged01(float x, float z, float baseFreq)
     {
-        switch (noiseAlgorithm)
+        // Ridged uses the same octave controls; if useFBM is off, we just do 1 octave.
+        int o = useFBM ? Mathf.Clamp(octaves, 1, 12) : 1;
+        float p = Mathf.Clamp(persistence, 0.05f, 0.95f);
+        float l = Mathf.Max(1.01f, lacunarity);
+
+        float sum = 0f, amp = 1f, freq = baseFreq, norm = 0f;
+
+        for (int i = 0; i < o; i++)
         {
-            case NoiseAlgorithm.Simplex:
-                return simplex.Evaluate(sx, sz) * 0.5f + 0.5f; // [-1,1] -> [0,1]
-            case NoiseAlgorithm.Perlin:
-            default:
-                return Mathf.PerlinNoise(sx, sz);
+            float n01 = BaseNoise01Scaled((x + OffsetX) * freq, (z + OffsetZ) * freq);
+            float v = n01 * 2f - 1f;           // [-1,1]
+            float ridge = 1f - Mathf.Abs(v);   // [0,1]
+            ridge *= ridge;                    // sharpen ridges
+
+            sum += ridge * amp;
+            norm += amp;
+
+            amp *= p;
+            freq *= l;
         }
+
+        return sum / Mathf.Max(norm, 0.0001f);
+    }
+
+    // ---- Worley (F1) helper ----
+    private static float WorleyF1_01(float sx, float sz, int seed, float jitter)
+    {
+        int ix = Mathf.FloorToInt(sx);
+        int iz = Mathf.FloorToInt(sz);
+
+        float minDistSq = float.MaxValue;
+
+        // check neighboring cells
+        for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int cx = ix + dx;
+                int cz = iz + dz;
+
+                float rx = Hash01(cx, cz, seed, 0);
+                float rz = Hash01(cx, cz, seed, 1);
+
+                // jitter=1 => random point in cell, jitter=0 => center
+                float px = cx + Mathf.Lerp(0.5f, rx, jitter);
+                float pz = cz + Mathf.Lerp(0.5f, rz, jitter);
+
+                float dxp = sx - px;
+                float dzp = sz - pz;
+                float d2 = dxp * dxp + dzp * dzp;
+
+                if (d2 < minDistSq) minDistSq = d2;
+            }
+
+        float d = Mathf.Sqrt(minDistSq);
+        // normalize roughly 
+        return Mathf.Clamp01(d / 1.41421356f); // /sqrt(2)
+    }
+
+    private static float Hash01(int x, int z, int seed, int salt)
+    {
+        unchecked
+        {
+            uint h = 2166136261u;
+            h = (h ^ (uint)x) * 16777619u;
+            h = (h ^ (uint)z) * 16777619u;
+            h = (h ^ (uint)seed) * 16777619u;
+            h = (h ^ (uint)salt) * 16777619u;
+
+            // mix
+            h ^= h >> 16;
+            h *= 0x7feb352du;
+            h ^= h >> 15;
+            h *= 0x846ca68bu;
+            h ^= h >> 16;
+
+            return (h & 0x00FFFFFFu) / 16777216f; // 0..1
+        }
+    }
+
+    public byte GetBlockId(int worldX, int worldY, int worldZ)
+    {
+        if (worldY < 0 || worldY >= VoxelData.ChunkHeight)
+            return 0; // Air
+
+        int cw = VoxelData.ChunkWidth;
+
+        // Works for positive and negative coords
+        int cx = Mathf.FloorToInt(worldX / (float)cw);
+        int cz = Mathf.FloorToInt(worldZ / (float)cw);
+
+        var cCoord = new Vector2Int(cx, cz);
+
+        if (!chunks.TryGetValue(cCoord, out var chunk) || chunk == null)
+            return 0; // Air if chunk not found
+
+        int lx = worldX - cx * cw;
+        int lz = worldZ - cz * cw;
+
+        return chunk.GetLocalBlockId(lx, worldY, lz);
     }
 }
 

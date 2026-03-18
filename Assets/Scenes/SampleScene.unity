@@ -583,7 +583,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   chunkPrefab: {fileID: 695191565}
-  worldSizeInChunks: 3
+  worldSizeInChunks: 10
   blockTypes:
   - name: Air
     isSolid: 0
@@ -599,12 +599,17 @@ MonoBehaviour:
   groundHeight: 15
   heightMultiplier: 15
   noiseAlgorithm: 0
+  useFBM: 1
+  noiseStyle: 0
   octaves: 4
   persistence: 0.5
   lacunarity: 2
   useDomainWarp: 0
   warpFrequency: 0.02
   warpAmplitude: 12
+  worleyFrequency: 0.06
+  worleyStrength: 1
+  worleyJitter: 1
 --- !u!4 &1580773017
 Transform:
   m_ObjectHideFlags: 0

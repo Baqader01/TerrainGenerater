@@ -105,13 +105,24 @@ public class Chunk : MonoBehaviour
 
     bool IsSolid(Vector3Int p)
     {
-        if (p.x < 0 || p.x >= VoxelData.ChunkWidth ||
-            p.y < 0 || p.y >= VoxelData.ChunkHeight ||
-            p.z < 0 || p.z >= VoxelData.ChunkWidth)
+        // Y outside world is always air
+        if (p.y < 0 || p.y >= VoxelData.ChunkHeight)
             return false;
 
-        byte id = voxelMap[p.x, p.y, p.z];
-        return world.blockTypes[id].isSolid;
+        // Inside this chunk: fast path
+        if (p.x >= 0 && p.x < VoxelData.ChunkWidth &&
+            p.z >= 0 && p.z < VoxelData.ChunkWidth)
+        {
+            byte id = voxelMap[p.x, p.y, p.z];
+            return world.blockTypes[id].isSolid;
+        }
+
+        // Outside chunk in X/Z: query world
+        int worldX = p.x + chunkCoord.x * VoxelData.ChunkWidth;
+        int worldZ = p.z + chunkCoord.y * VoxelData.ChunkWidth;
+
+        byte nid = world.GetBlockId(worldX, p.y, worldZ);
+        return world.blockTypes[nid].isSolid;
     }
 
     void BuildMesh()
@@ -180,5 +191,15 @@ public class Chunk : MonoBehaviour
 
             vertexIndex += 4;
         }
+    }
+
+    public byte GetLocalBlockId(int x, int y, int z)
+    {
+        if (x < 0 || x >= VoxelData.ChunkWidth ||
+            y < 0 || y >= VoxelData.ChunkHeight ||
+            z < 0 || z >= VoxelData.ChunkWidth)
+            return 0; // Air
+
+        return voxelMap[x, y, z];
     }
 }

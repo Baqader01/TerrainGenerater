@@ -12,11 +12,13 @@ public class WorldUIBinding : MonoBehaviour
     SliderInt groundHeightSlider;
     SliderInt heightMultiplierSlider;
     DropdownField noiseAlgoDropdown;
+    DropdownField noiseStyleDropdown;
     Toggle useFbmToggle;
 
     Button exportButton;
     Button saveButton;
     Button loadButton;
+    Toggle warpToggle;
 
     [SerializeField] private float debounceSeconds = 0.12f;
 
@@ -35,7 +37,9 @@ public class WorldUIBinding : MonoBehaviour
         groundHeightSlider = root.Q<SliderInt>("Ground_Height");
         heightMultiplierSlider = root.Q<SliderInt>("Height_Multiplier");
         noiseAlgoDropdown = root.Q<DropdownField>("Noise_Algorithm");
+        noiseStyleDropdown = root.Q<DropdownField>("Noise_Style");
         useFbmToggle = root.Q<Toggle>("Use_FBM");
+        warpToggle = root.Q<Toggle>("Use_Warp");
 
         exportButton = root.Q<Button>("Export_Button");
         saveButton = root.Q<Button>("Save_Button");
@@ -53,22 +57,68 @@ public class WorldUIBinding : MonoBehaviour
         if (groundHeightSlider != null)
             groundHeightSlider.highValue = Mathf.Max(1, VoxelData.ChunkHeight - 2);
 
-        // Dropdown: noise algorithm
+        // noise algorithm
         if (noiseAlgoDropdown != null)
         {
-            noiseAlgoDropdown.choices = new List<string> { "Perlin", "Simplex" };
-            noiseAlgoDropdown.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
+            noiseAlgoDropdown.choices = new List<string>
+            {
+                "Perlin",
+                "Simplex",
 
+            };
+            noiseAlgoDropdown.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
             noiseAlgoDropdown.RegisterValueChangedCallback(evt =>
             {
-                if (Enum.TryParse(evt.newValue, true, out NoiseAlgorithm algo))
-                    world.noiseAlgorithm = algo;
+                switch (evt.newValue)
+                {
+                    case "Perlin":
+                        world.noiseAlgorithm = NoiseAlgorithm.Perlin;
+                        break;
 
-                ScheduleRegen(); // debounced
+                    case "Simplex":
+                        world.noiseAlgorithm = NoiseAlgorithm.Simplex;
+                        break;
+                }
+
+                useFbmToggle?.SetValueWithoutNotify(world.useFBM);
+
+                ScheduleRegen();
             });
         }
+      
 
-        // Toggle: fBm on/off
+        //noise style
+        noiseStyleDropdown.choices = new List<string>
+        {
+            "Normal",
+            "Ridged",
+            "Worley Mask"
+        };
+
+        noiseStyleDropdown.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
+        noiseStyleDropdown.RegisterValueChangedCallback(evt =>
+        {
+            switch (evt.newValue)
+            {
+                case "Normal":
+                    world.noiseStyle = NoiseStyle.Normal;
+                    break;
+
+                case "Ridged":
+                    world.noiseStyle = NoiseStyle.Ridged;
+                    break;
+
+                case "Worley Mask":
+                    world.noiseStyle = NoiseStyle.WorleyMask;
+                    break;
+            }
+
+            useFbmToggle?.SetValueWithoutNotify(world.useFBM);
+
+            ScheduleRegen();
+        });
+
+        // fBm on/off
         if (useFbmToggle != null)
         {
             useFbmToggle.SetValueWithoutNotify(world.useFBM);
@@ -81,6 +131,12 @@ public class WorldUIBinding : MonoBehaviour
 
         // Init UI from world
         PullFromWorld();
+
+        warpToggle.SetValueWithoutNotify(world.useDomainWarp);
+        warpToggle.RegisterValueChangedCallback(e => { world.useDomainWarp = e.newValue; ScheduleRegen(); });
+
+        noiseAlgoDropdown.SetValueWithoutNotify("Perlin");
+        noiseStyleDropdown.SetValueWithoutNotify("Normal");
 
         // Sliders/fields callbacks
         if (seedField != null)
@@ -103,7 +159,7 @@ public class WorldUIBinding : MonoBehaviour
                 ScheduleRegen();
             });
 
-        // Buttons (bind ONCE)
+        // Buttons
         if (exportButton != null)
             exportButton.clicked += OnExportClicked;
 
@@ -153,13 +209,13 @@ public class WorldUIBinding : MonoBehaviour
 
     void PullFromWorld()
     {
-        if (seedField != null) seedField.SetValueWithoutNotify(world.seed);
-        if (noiseScaleSlider != null) noiseScaleSlider.SetValueWithoutNotify(world.noiseScale);
-        if (groundHeightSlider != null) groundHeightSlider.SetValueWithoutNotify(world.groundHeight);
-        if (heightMultiplierSlider != null) heightMultiplierSlider.SetValueWithoutNotify(world.heightMultiplier);
+        seedField?.SetValueWithoutNotify(world.seed);
+        noiseScaleSlider?.SetValueWithoutNotify(world.noiseScale);
+        groundHeightSlider?.SetValueWithoutNotify(world.groundHeight);
+        heightMultiplierSlider?.SetValueWithoutNotify(world.heightMultiplier);
 
-        if (noiseAlgoDropdown != null) noiseAlgoDropdown.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
-        if (useFbmToggle != null) useFbmToggle.SetValueWithoutNotify(world.useFBM);
+        noiseAlgoDropdown?.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
+        useFbmToggle?.SetValueWithoutNotify(world.useFBM);
     }
 
     void PushToWorld()
