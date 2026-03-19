@@ -64,7 +64,7 @@ public class WorldUIBinding : MonoBehaviour
             {
                 "Perlin",
                 "Simplex",
-
+                "Value"
             };
             noiseAlgoDropdown.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
             noiseAlgoDropdown.RegisterValueChangedCallback(evt =>
@@ -77,6 +77,10 @@ public class WorldUIBinding : MonoBehaviour
 
                     case "Simplex":
                         world.noiseAlgorithm = NoiseAlgorithm.Simplex;
+                        break;
+
+                    case "Value":
+                        world.noiseAlgorithm = NoiseAlgorithm.Value;
                         break;
                 }
 

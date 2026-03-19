@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum NoiseAlgorithm { Perlin, Simplex }
+public enum NoiseAlgorithm { Perlin, Simplex, Value }
 public enum NoiseStyle { Normal, Ridged, WorleyMask }
 
 public class World : MonoBehaviour
@@ -38,7 +38,7 @@ public class World : MonoBehaviour
     [Header("Worley (for WorleyMask)")]
     public float worleyFrequency = 0.06f;     // cells per voxel-unit
     [Range(0f, 2f)] public float worleyStrength = 1.0f; // how much mask affects height
-    [Range(0f, 1f)] public float worleyJitter = 1.0f;   // 1 = random in cell, 0 = cell center
+    [Range(0f, 1f)] public float worleyJitter = 1.0f;   // 1 = random in cell, 0 = cell center\
 
     private readonly Dictionary<Vector2Int, Chunk> chunks = new();
 
@@ -142,11 +142,40 @@ public class World : MonoBehaviour
         {
             case NoiseAlgorithm.Simplex:
                 return simplex.Evaluate(sx, sz) * 0.5f + 0.5f;
+            case NoiseAlgorithm.Value:
+                return ValueNoise01Scaled(sx, sz);
             case NoiseAlgorithm.Perlin:
             default:
                 return Mathf.PerlinNoise(sx, sz);
         }
     }
+
+    private float ValueNoise01Scaled(float sx, float sz)
+    {
+        int x0 = Mathf.FloorToInt(sx);
+        int z0 = Mathf.FloorToInt(sz);
+        int x1 = x0 + 1;
+        int z1 = z0 + 1;
+
+        float fx = sx - x0;
+        float fz = sz - z0;
+
+        // Smooth interpolation (fade)
+        float u = Fade(fx);
+        float v = Fade(fz);
+
+        // Random lattice values (deterministic from seed)
+        float v00 = Hash01(x0, z0, seed, 0);
+        float v10 = Hash01(x1, z0, seed, 0);
+        float v01 = Hash01(x0, z1, seed, 0);
+        float v11 = Hash01(x1, z1, seed, 0);
+
+        float a = Mathf.Lerp(v00, v10, u);
+        float b = Mathf.Lerp(v01, v11, u);
+        return Mathf.Lerp(a, b, v); // 0..1
+    }
+
+    private static float Fade(float t) => t * t * (3f - 2f * t);
 
     private float FBM01(float x, float z, float baseFreq)
     {
