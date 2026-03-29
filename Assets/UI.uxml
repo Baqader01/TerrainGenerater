@@ -1,7 +1,8 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/screen.uss?fileID=7433441132597879392&amp;guid=1f8ea9515a713f0468abd10038752535&amp;type=3#screen" />
     <ui:Tab label="Tab" />
-    <ui:VisualElement name="Panel" class="panel" style="align-content: auto; padding-top: 20px; padding-right: 20px; padding-bottom: 20px; padding-left: 20px; height: 384px; width: 368px;">
+    <ui:VisualElement name="Panel" class="panel" >
+        <ui:IntegerField label="World Size (Chunks)" name="World_Size" class="field" />
         <ui:IntegerField label="Seed" name="Seed" class="field" />
         <ui:Slider label="Noise Scale" name="Noise_Scale" fill="true" low-value="0.01" high-value="0.15" class="field" />
         <ui:SliderInt label="Ground Height" name="Ground_Height" fill="true" low-value="1" high-value="30" class="field" />

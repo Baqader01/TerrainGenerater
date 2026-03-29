@@ -9,7 +9,7 @@ public class World : MonoBehaviour
 {
     [Header("Chunk")]
     public Chunk chunkPrefab;
-    public int worldSizeInChunks = 3;
+    public int worldSize = 3;
 
     [Header("Block Types")]
     public BlockType[] blockTypes;
@@ -80,8 +80,8 @@ public class World : MonoBehaviour
             if (kvp.Value) Destroy(kvp.Value.gameObject);
         chunks.Clear();
 
-        for (int z = 0; z < worldSizeInChunks; z++)
-            for (int x = 0; x < worldSizeInChunks; x++)
+        for (int z = 0; z < worldSize; z++)
+            for (int x = 0; x < worldSize; x++)
                 CreateChunk(new Vector2Int(x, z));
     }
 

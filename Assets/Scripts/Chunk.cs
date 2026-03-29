@@ -90,19 +90,10 @@ public class Chunk : MonoBehaviour
                 (worldZ + world.OffsetZ) * 0.005f
             );
 
-            // Detail noise
             float detail = world.SampleHeight01(worldX, worldZ);
-
-            // Convert detail to signed
             float signedDetail = detail * 2f - 1f;
-
-            // Broad terrain height
             float macroHeight = Mathf.Lerp(-6f, 12f, macro);
-
-            // Roughness depends on macro
             float detailStrength = Mathf.Lerp(2f, 12f, macro);
-
-            // Final height
             float h = macroHeight + signedDetail * detailStrength;
 
             int surfaceY = world.groundHeight + Mathf.RoundToInt(h);

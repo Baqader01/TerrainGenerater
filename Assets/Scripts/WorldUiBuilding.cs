@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 public class WorldUIBinding : MonoBehaviour
 {
     [SerializeField] private World world;
-
+    IntegerField sizeField;
     IntegerField seedField;
     Slider noiseScaleSlider;
     SliderInt groundHeightSlider;
@@ -32,6 +32,7 @@ public class WorldUIBinding : MonoBehaviour
         var root = GetComponent<UIDocument>().rootVisualElement;
 
         // Query UI
+        sizeField = root.Q<IntegerField>("World_Size");
         seedField = root.Q<IntegerField>("Seed");
         noiseScaleSlider = root.Q<Slider>("Noise_Scale");
         groundHeightSlider = root.Q<SliderInt>("Ground_Height");
@@ -48,11 +49,6 @@ public class WorldUIBinding : MonoBehaviour
         // Safety
         if (seedField == null || noiseScaleSlider == null || groundHeightSlider == null || heightMultiplierSlider == null)
             Debug.LogError("WorldUIBinding: Missing one or more fields/sliders (check UXML name=).");
-
-        // Prevent keyboard from nudging sliders
-        if (noiseScaleSlider != null) noiseScaleSlider.focusable = false;
-        if (groundHeightSlider != null) groundHeightSlider.focusable = false;
-        if (heightMultiplierSlider != null) heightMultiplierSlider.focusable = false;
 
         if (groundHeightSlider != null)
             groundHeightSlider.highValue = Mathf.Max(1, VoxelData.ChunkHeight - 2);
@@ -143,6 +139,13 @@ public class WorldUIBinding : MonoBehaviour
         noiseStyleDropdown.SetValueWithoutNotify("Normal");
 
         // Sliders/fields callbacks
+        if (sizeField != null)
+            sizeField.RegisterValueChangedCallback(evt => {
+                
+                world.worldSize = (int)MathF.Max(1, evt.newValue); 
+                world.GenerateWorld();
+            });
+
         if (seedField != null)
             seedField.RegisterValueChangedCallback(evt => { world.seed = evt.newValue; ScheduleRegen(); });
 
@@ -213,6 +216,7 @@ public class WorldUIBinding : MonoBehaviour
 
     void PullFromWorld()
     {
+        sizeField?.SetValueWithoutNotify(world.worldSize);
         seedField?.SetValueWithoutNotify(world.seed);
         noiseScaleSlider?.SetValueWithoutNotify(world.noiseScale);
         groundHeightSlider?.SetValueWithoutNotify(world.groundHeight);
@@ -224,6 +228,7 @@ public class WorldUIBinding : MonoBehaviour
 
     void PushToWorld()
     {
+        if (seedField != null) world.worldSize = sizeField.value;
         if (seedField != null) world.seed = seedField.value;
         if (noiseScaleSlider != null) world.noiseScale = noiseScaleSlider.value;
         if (groundHeightSlider != null) world.groundHeight = groundHeightSlider.value;
