@@ -35,7 +35,7 @@ public class World : MonoBehaviour
     public float warpFrequency = 0.02f;
     public float warpAmplitude = 12f;
 
-    [Header("Worley (for WorleyMask)")]
+    [Header("Worley")]
     public float worleyFrequency = 0.06f;     // cells per voxel-unit
     [Range(0f, 2f)] public float worleyStrength = 1.0f; // how much mask affects height
     [Range(0f, 1f)] public float worleyJitter = 1.0f;   // 1 = random in cell, 0 = cell center\
@@ -53,6 +53,17 @@ public class World : MonoBehaviour
         GenerateWorld();
     }
 
+    void OnValidate()
+    {
+        if (!Application.isPlaying)
+            return;
+
+        if (chunks == null || chunks.Count == 0)
+            return;
+
+        RegenerateWorld();
+    }
+    
     public void RecomputeNoiseState()
     {
         var prng = new System.Random(seed);
@@ -200,7 +211,6 @@ public class World : MonoBehaviour
 
     private float Ridged01(float x, float z, float baseFreq)
     {
-        // Ridged uses the same octave controls; if useFBM is off, we just do 1 octave.
         int o = useFBM ? Mathf.Clamp(octaves, 1, 12) : 1;
         float p = Mathf.Clamp(persistence, 0.05f, 0.95f);
         float l = Mathf.Max(1.01f, lacunarity);

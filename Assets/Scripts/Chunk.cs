@@ -84,8 +84,28 @@ public class Chunk : MonoBehaviour
             int worldX = x + chunkCoord.x * VoxelData.ChunkWidth;
             int worldZ = z + chunkCoord.y * VoxelData.ChunkWidth;
 
-           float n = world.SampleHeight01(worldX, worldZ);
-            int surfaceY = world.groundHeight + Mathf.FloorToInt(n * world.heightMultiplier);
+            // Large-scale terrain control
+            float macro = Mathf.PerlinNoise(
+                (worldX + world.OffsetX) * 0.005f,
+                (worldZ + world.OffsetZ) * 0.005f
+            );
+
+            // Detail noise
+            float detail = world.SampleHeight01(worldX, worldZ);
+
+            // Convert detail to signed
+            float signedDetail = detail * 2f - 1f;
+
+            // Broad terrain height
+            float macroHeight = Mathf.Lerp(-6f, 12f, macro);
+
+            // Roughness depends on macro
+            float detailStrength = Mathf.Lerp(2f, 12f, macro);
+
+            // Final height
+            float h = macroHeight + signedDetail * detailStrength;
+
+            int surfaceY = world.groundHeight + Mathf.RoundToInt(h);
             surfaceY = Mathf.Clamp(surfaceY, 0, VoxelData.ChunkHeight - 1);
 
             for (int y = 0; y < VoxelData.ChunkHeight; y++)
