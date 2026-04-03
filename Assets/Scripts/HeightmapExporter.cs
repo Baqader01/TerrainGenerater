@@ -15,8 +15,8 @@ public static class HeightmapExporter
             return;
         }
 
-        int width = world.worldSize * VoxelData.ChunkWidth;  // X
-        int height = world.worldSize * VoxelData.ChunkWidth;  // Z
+        int width = world.worldSize * VoxelData.ChunkWidth;  
+        int height = world.worldSize * VoxelData.ChunkWidth;  
 
         string path;
 #if UNITY_EDITOR

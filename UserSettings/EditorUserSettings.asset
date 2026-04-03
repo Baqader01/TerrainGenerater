@@ -6,13 +6,16 @@ EditorUserSettings:
   serializedVersion: 4
   m_ConfigSettings:
     RecentlyUsedSceneGuid-0:
-      value: 5a08575f5207595a0f5d59741173094444164f7d7d2a23317c7a4465bbe1646d
-      flags: 0
-    RecentlyUsedSceneGuid-1:
       value: 5457015700540f09585a5c2342730f4413151c2f2d7824617c7b4535e0b1356e
       flags: 0
-    RecentlyUsedSceneGuid-2:
+    RecentlyUsedSceneGuid-1:
       value: 5a03560056565e0c0e0a542646765b44124e1a297f2c7761297c4c35b6b0353e
+      flags: 0
+    RecentlyUsedSceneGuid-2:
+      value: 565255555d0d5f0f5e580e214470074417154c7e2a7b22687f7e4c65bbe53268
+      flags: 0
+    RecentlyUsedSceneGuid-3:
+      value: 5a08575f5207595a0f5d59741173094444164f7d7d2a23317c7a4465bbe1646d
       flags: 0
     lightmappingBakingProfile:
       value: 51

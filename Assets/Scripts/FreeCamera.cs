@@ -71,7 +71,7 @@ public class FreeCamera : MonoBehaviour
         Vector3 dir = (transform.right * h + transform.forward * v);
         if (dir.sqrMagnitude > 1f) dir.Normalize(); // avoid faster diagonal
 
-        // optional vertical controls
+        // vertical controls
         if (Input.GetKey(KeyCode.E)) dir += Vector3.up;
         if (Input.GetKey(KeyCode.Q)) dir += Vector3.down;
 
