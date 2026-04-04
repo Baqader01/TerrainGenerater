@@ -1,23 +1,29 @@
 .panel
 {
-	position: absolute; 
-	left: 12px; 
-	top: 12px; 
-	width: 363px;
+    position: absolute;
+    left: 12px;
+    top: 12px;
 
-	padding: 20px;
+    width: 368px;
 
-	background-color: rgba(40, 40, 40, 0.90); 
-	border-radius: 10px;
+    padding: 0px;
+    background-color: rgba(40, 40, 40, 0.90);
+    border-radius: 10px;
 
-	flex-direction: column;
-	align-items: flex-start; 
-	justify-content: flex-start;
-
-	height: 432px;
-	width: 368px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
 }
 
+.unity-foldout
+{
+    width: 100%;
+    max-width: 100%;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    flex-grow: 0;
+    flex-shrink: 1;
+}
 .field {
     width: 325px;
 }
@@ -30,4 +36,14 @@
 	white-space: nowrap; 
 	-unity-text-align: upper-left; 
 	text-overflow: clip;
+}
+
+.panel .unity-toggle__text
+{
+    color: white;
+}
+
+.panel .unity-toggle__checkmark
+{
+    -unity-background-image-tint-color: white;
 }

@@ -1,20 +1,28 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/screen.uss?fileID=7433441132597879392&amp;guid=1f8ea9515a713f0468abd10038752535&amp;type=3#screen" />
     <ui:Tab label="Tab" />
-    <ui:VisualElement name="Panel" class="panel" >
-        <ui:IntegerField label="World Size (Chunks)" name="World_Size" class="field" />
-        <ui:IntegerField label="Seed" name="Seed" class="field" />
-        <ui:Slider label="Noise Scale" name="Noise_Scale" fill="true" low-value="0.01" high-value="0.15" class="field" />
-        <ui:SliderInt label="Ground Height" name="Ground_Height" fill="true" low-value="1" high-value="30" class="field" />
-        <ui:SliderInt label="Height Multiplier" name="Height_Multiplier" fill="true" low-value="1" high-value="30" class="field" />
-        <ui:DropdownField name="Noise_Algorithm" label="Noise Algorithm" class="field" />
-        <ui:DropdownField name="Noise_Style" label="Noise Style" class="field" />
-        <ui:Toggle name="Use_Warp" label="Use Domain Warp" class="field" />
-        <ui:Toggle name="Use_FBM" label="Use fBm" class="field" />
-        <ui:VisualElement style="flex-grow: 1; flex-direction: row; justify-content: space-between; align-self: auto;">
-            <ui:Button text="Save" name="Save_Button" class="button" />
-            <ui:Button text="Load" name="Load_Button" class="button" />
-            <ui:Button text="Export" name="Export_Button" class="button" />
-        </ui:VisualElement>
+    <ui:VisualElement name="Panel" class="panel">
+        <ui:Foldout text="World settings" style="width: 339px;">
+            <ui:IntegerField label="World Size (Chunks)" name="World_Size" class="field" style="width: 271px;" />
+            <ui:DropdownField name="Noise_Algorithm" label="Noise Algorithm" class="field" style="width: 273px;" />
+            <ui:DropdownField name="Noise_Style" label="Noise Style" class="field" style="width: 274px;" />
+        </ui:Foldout>
+        <ui:Foldout text="Noise settings" style="width: 347px;">
+            <ui:IntegerField label="Seed" name="Seed" class="field" style="width: 286px;" />
+            <ui:Slider label="Noise Scale" name="Noise_Scale" fill="true" low-value="0.01" high-value="0.15" class="field" style="width: 281px;" />
+            <ui:SliderInt label="Ground Height" name="Ground_Height" fill="true" low-value="1" high-value="30" class="field" style="width: 283px;" />
+            <ui:SliderInt label="Height Multiplier" name="Height_Multiplier" fill="true" low-value="1" high-value="30" class="field" style="width: 288px;" />
+        </ui:Foldout>
+        <ui:Foldout style="width: 327px;">
+            <ui:Toggle name="Use_Warp" label="Use Domain Warp" class="field" style="width: 170px;" />
+            <ui:Toggle name="Use_FBM" label="Use fBm" class="field" style="width: 179px;" />
+        </ui:Foldout>
+        <ui:Foldout style="width: 327px;">
+            <ui:VisualElement style="flex-grow: 1; flex-direction: row; justify-content: space-between; align-self: auto; width: 288px; margin-top: 10px; margin-right: 0; margin-bottom: 0; margin-left: 0;">
+                <ui:Button text="Save" name="Save_Button" class="button" />
+                <ui:Button text="Load" name="Load_Button" class="button" />
+                <ui:Button text="Export" name="Export_Button" class="button" />
+            </ui:VisualElement>
+        </ui:Foldout>
     </ui:VisualElement>
 </ui:UXML>

@@ -15,13 +15,11 @@ public class World : MonoBehaviour
     public BlockType[] blockTypes;
 
     [Header("Noise Settings")]
+    public NoiseAlgorithm noiseAlgorithm = NoiseAlgorithm.Perlin;
     public int seed = 12345;
     public float noiseScale = 0.05f;
     public int groundHeight = 15;
     public int heightMultiplier = 15;
-
-    [Header("Noise Mode")]
-    public NoiseAlgorithm noiseAlgorithm = NoiseAlgorithm.Perlin;
     public bool useFBM = true;
     public NoiseStyle noiseStyle = NoiseStyle.Normal;
 
