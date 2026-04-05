@@ -43,13 +43,12 @@ public static class HeightmapExporter
         {
             for (int x = 0; x < width; x++)
             {
-                // Use the SAME sampler your chunks use
-                float n = world.SampleHeight01(x, z); // or SampleNoise01(x,z)
+                float n = world.SampleHeight01(x, z);
 
                 int surfaceY = world.groundHeight + Mathf.FloorToInt(n * world.heightMultiplier);
                 surfaceY = Mathf.Clamp(surfaceY, 0, maxY);
 
-                float norm = surfaceY / (float)maxY;  // 0..1
+                float norm = surfaceY / (float)maxY;
                 byte v = (byte)Mathf.RoundToInt(norm * 255f);
 
                 tex.SetPixel(x, z, new Color32(v, v, v, 255));

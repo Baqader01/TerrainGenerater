@@ -4,7 +4,7 @@
     left: 12px;
     top: 12px;
 
-    width: 368px;
+    width: 340px;
 
     padding: 0px;
     background-color: rgba(40, 40, 40, 0.90);

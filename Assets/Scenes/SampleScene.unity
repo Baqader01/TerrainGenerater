@@ -594,11 +594,11 @@ MonoBehaviour:
   - name: Grass
     isSolid: 1
     material: {fileID: 2100000, guid: ad96852a77581e945a41b6f4ab5dfa97, type: 2}
+  noiseAlgorithm: 0
   seed: 1
   noiseScale: 0.08
   groundHeight: 15
   heightMultiplier: 15
-  noiseAlgorithm: 0
   useFBM: 1
   noiseStyle: 0
   octaves: 4

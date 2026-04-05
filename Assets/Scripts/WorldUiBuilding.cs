@@ -8,17 +8,25 @@ public class WorldUIBinding : MonoBehaviour
     [SerializeField] private World world;
     IntegerField sizeField;
     IntegerField seedField;
+
+    Toggle useFbmToggle;
+    IntegerField fbmOctaves;
+    FloatField fbmLacunarity;
+    Slider fbmPersistance;
+
+    Toggle warpToggle;
+    FloatField warpFrequency;
+    FloatField warpAmplitude;
+
     Slider noiseScaleSlider;
     SliderInt groundHeightSlider;
     SliderInt heightMultiplierSlider;
     DropdownField noiseAlgoDropdown;
     DropdownField noiseStyleDropdown;
-    Toggle useFbmToggle;
 
     Button exportButton;
     Button saveButton;
     Button loadButton;
-    Toggle warpToggle;
 
     [SerializeField] private float debounceSeconds = 0.12f;
 
@@ -39,8 +47,15 @@ public class WorldUIBinding : MonoBehaviour
         heightMultiplierSlider = root.Q<SliderInt>("Height_Multiplier");
         noiseAlgoDropdown = root.Q<DropdownField>("Noise_Algorithm");
         noiseStyleDropdown = root.Q<DropdownField>("Noise_Style");
+
         useFbmToggle = root.Q<Toggle>("Use_FBM");
+        fbmOctaves = root.Q<IntegerField>("Octaves");
+        fbmLacunarity = root.Q<FloatField>("Lacunarity");
+        fbmPersistance = root.Q<Slider>("Persistance");
+
         warpToggle = root.Q<Toggle>("Use_Warp");
+        warpFrequency = root.Q<FloatField>("Warp_Frequency");
+        warpAmplitude = root.Q<FloatField>("Warp_Amplitude");
 
         exportButton = root.Q<Button>("Export_Button");
         saveButton = root.Q<Button>("Save_Button");
@@ -166,6 +181,13 @@ public class WorldUIBinding : MonoBehaviour
                 ScheduleRegen();
             });
 
+        fbmOctaves.RegisterValueChangedCallback(evt => {world.octaves = evt.newValue; ScheduleRegen();});
+        fbmPersistance.RegisterValueChangedCallback(evt => {world.persistence = evt.newValue; ScheduleRegen();});
+        fbmLacunarity.RegisterValueChangedCallback(evt => {world.lacunarity = evt.newValue; ScheduleRegen();});
+
+        warpAmplitude.RegisterValueChangedCallback(evt => {world.warpAmplitude = evt.newValue; ScheduleRegen();});
+        warpFrequency.RegisterValueChangedCallback(evt => {world.warpFrequency = evt.newValue; ScheduleRegen();});
+
         // Buttons
         if (exportButton != null)
             exportButton.clicked += OnExportClicked;
@@ -222,6 +244,13 @@ public class WorldUIBinding : MonoBehaviour
         groundHeightSlider?.SetValueWithoutNotify(world.groundHeight);
         heightMultiplierSlider?.SetValueWithoutNotify(world.heightMultiplier);
 
+        fbmOctaves?.SetValueWithoutNotify(world.octaves);
+        fbmLacunarity?.SetValueWithoutNotify(world.lacunarity);
+        fbmPersistance?.SetValueWithoutNotify(world.persistence);
+
+        warpAmplitude.SetValueWithoutNotify(world.warpAmplitude);
+        warpFrequency.SetValueWithoutNotify(world.warpFrequency);
+
         noiseAlgoDropdown?.SetValueWithoutNotify(world.noiseAlgorithm.ToString());
         useFbmToggle?.SetValueWithoutNotify(world.useFBM);
     }
@@ -234,10 +263,21 @@ public class WorldUIBinding : MonoBehaviour
         if (groundHeightSlider != null) world.groundHeight = groundHeightSlider.value;
         if (heightMultiplierSlider != null) world.heightMultiplier = heightMultiplierSlider.value;
 
+        if (fbmLacunarity != null) world.lacunarity = fbmLacunarity.value;
+        if (fbmOctaves != null) world.octaves = fbmOctaves.value;
+        if (fbmPersistance != null) world.persistence = fbmPersistance.value;
+
+        if (warpFrequency != null) world.warpFrequency = warpFrequency.value;
+        if (warpAmplitude != null) world.warpAmplitude = warpAmplitude.value;
+
         if (noiseAlgoDropdown != null && Enum.TryParse(noiseAlgoDropdown.value, true, out NoiseAlgorithm algo))
             world.noiseAlgorithm = algo;
 
         if (useFbmToggle != null)
             world.useFBM = useFbmToggle.value;
+
+
+        if (warpToggle != null)
+            world.useDomainWarp = warpToggle.value;
     }
 }
