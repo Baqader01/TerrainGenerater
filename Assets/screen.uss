@@ -6,7 +6,7 @@
 
     width: 340px;
 
-    padding: 0px;
+    padding: 16px;
     background-color: rgba(40, 40, 40, 0.90);
     border-radius: 10px;
 
@@ -24,26 +24,58 @@
     flex-grow: 0;
     flex-shrink: 1;
 }
-.field {
-    width: 325px;
+
+.unity-foldout > .unity-foldout__content
+{
+    margin-left: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-right: 4px;
 }
 
-.panel .unity-base-field__label {
-    color: white;
+.field,
+.unity-base-field,
+.unity-button
+{
+    width: 100%;
+    max-width: 100%;
 }
 
-.button{
-	white-space: nowrap; 
-	-unity-text-align: upper-left; 
-	text-overflow: clip;
-}
-
-.panel .unity-toggle__text
+.panel .unity-base-field__label,
+.panel .unity-toggle__text,
+.panel .unity-foldout__text
 {
     color: white;
 }
 
-.panel .unity-toggle__checkmark
+.panel .unity-foldout__checkmark
 {
     -unity-background-image-tint-color: white;
+}
+
+.button
+{
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    text-overflow: clip;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.actions-row
+{
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 10px;
+    gap: 6px;
+}
+
+.actions-row > .button
+{
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
 }

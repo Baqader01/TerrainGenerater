@@ -599,8 +599,8 @@ MonoBehaviour:
   noiseScale: 0.08
   groundHeight: 15
   heightMultiplier: 15
-  useFBM: 1
   noiseStyle: 0
+  useFBM: 0
   octaves: 4
   persistence: 0.5
   lacunarity: 2

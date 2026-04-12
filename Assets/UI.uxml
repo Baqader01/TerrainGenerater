@@ -1,37 +1,48 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns:ui="UnityEngine.UIElements"
+         xmlns:uie="UnityEditor.UIElements"
+         noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd"
+         editor-extension-mode="False">
+
     <Style src="project://database/Assets/screen.uss?fileID=7433441132597879392&amp;guid=1f8ea9515a713f0468abd10038752535&amp;type=3#screen" />
-    <ui:Tab label="Tab" />
-    <ui:VisualElement name="Panel" class="panel" style="width: 340px;">
-        <ui:Foldout text="World settings" style="width: 339px;">
-            <ui:DropdownField name="Noise_Algorithm" label="Noise Algorithm" class="field" style="width: 273px;" />
-            <ui:DropdownField name="Noise_Style" label="Noise Style" class="field" style="width: 274px;" />
-            <ui:IntegerField label="World Size (Chunks)" name="World_Size" class="field" style="width: 272px;" />
+
+    <ui:VisualElement name="Panel" class="panel">
+
+        <ui:Foldout text="World Settings" name="World_Foldout" class="section-foldout" value="true">
+            <ui:DropdownField name="Noise_Algorithm" label="Noise Algorithm" class="field" />
+            <ui:DropdownField name="Noise_Style" label="Noise Style" class="field" />
+            <ui:IntegerField name="World_Size" label="World Size (Chunks)" class="field" />
         </ui:Foldout>
-        <ui:Foldout text="Noise settings" style="width: 347px;">
-            <ui:IntegerField label="Seed" name="Seed" class="field" style="width: 286px;" />
-            <ui:Slider label="Noise Scale" name="Noise_Scale" fill="true" low-value="0.01" high-value="0.15" class="field" style="width: 281px;" />
-            <ui:SliderInt label="Ground Height" name="Ground_Height" fill="true" low-value="1" high-value="30" class="field" style="width: 283px;" />
-            <ui:SliderInt label="Height Multiplier" name="Height_Multiplier" fill="true" low-value="1" high-value="30" class="field" style="width: 288px;" />
+
+        <ui:Foldout text="Noise Settings" name="Noise_Foldout" class="section-foldout" value="true">
+            <ui:IntegerField name="Seed" label="Seed" class="field" />
+            <ui:Slider name="Noise_Scale" label="Noise Scale" low-value="0.01" high-value="0.15" class="field" />
+            <ui:SliderInt name="Ground_Height" label="Ground Height" low-value="1" high-value="30" class="field" />
+            <ui:SliderInt name="Height_Multiplier" label="Height Multiplier" low-value="1" high-value="30" class="field" />
         </ui:Foldout>
-        <ui:Foldout text="FBM" style="width: 327px;">
-            <ui:Toggle name="Use_FBM" label="Use fBm" class="field" style="width: 179px;" />
-            <ui:Foldout text="Advanced Settings" value="false" style="width: 327px;">
-                <ui:IntegerField label="Octaves" name="Octaves" class="field" style="width: 228px;" />
-                <ui:FloatField label="Lacunarity" name="Lacunarity" class="field" style="width: 230px;" />
-                <ui:Slider label="Persistance" name="Persistance" fill="true" low-value="0.1" high-value="0.9" class="field" style="width: 248px;" />
+
+        <ui:Foldout text="fBm" name="FBM_Foldout" class="section-foldout" value="false">
+            <ui:Toggle name="Use_FBM" label="Use fBm" class="field" />
+            <ui:Foldout text="Advanced Settings" name="FBM_Advanced" class="nested-foldout" value="false">
+                <ui:IntegerField name="Octaves" label="Octaves" class="field" />
+                <ui:FloatField name="Lacunarity" label="Lacunarity" class="field" />
+                <ui:Slider name="Persistence" label="Persistence" low-value="0.1" high-value="0.9" class="field" />
             </ui:Foldout>
         </ui:Foldout>
-        <ui:Foldout text="Domain warp" style="width: 327px;">
-            <ui:Toggle name="Use_Warp" label="Use Domain Warp" class="field" style="width: 170px;" />
-            <ui:Foldout text="Advanced Settings" value="false" enabled="true" style="width: 327px;">
-                <ui:FloatField label="Warp Frequency" name="Warp_Frequency" class="field" style="width: 255px;" />
-                <ui:FloatField label="Warp Amplitude" name="Warp_Amplitude" class="field" style="width: 252px;" />
+
+        <ui:Foldout text="Domain Warp" name="Warp_Foldout" class="section-foldout" value="false">
+            <ui:Toggle name="Use_Warp" label="Use Domain Warp" class="field" />
+            <ui:Foldout text="Advanced Settings" name="Warp_Advanced" class="nested-foldout" value="false">
+                <ui:FloatField name="Warp_Frequency" label="Warp Frequency" class="field" />
+                <ui:FloatField name="Warp_Amplitude" label="Warp Amplitude" class="field" />
             </ui:Foldout>
         </ui:Foldout>
-        <ui:VisualElement style="flex-grow: 1; flex-direction: row; justify-content: space-between; align-self: auto; width: 288px; margin-top: 10px; margin-right: 10px; margin-bottom: 10px; margin-left: 20px;">
+
+        <ui:VisualElement name="Actions_Row" class="actions-row">
             <ui:Button text="Save" name="Save_Button" class="button" />
             <ui:Button text="Load" name="Load_Button" class="button" />
             <ui:Button text="Export" name="Export_Button" class="button" />
         </ui:VisualElement>
+
     </ui:VisualElement>
 </ui:UXML>

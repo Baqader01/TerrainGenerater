@@ -4,35 +4,35 @@ using UnityEngine;
 public class FreeCamera : MonoBehaviour
 {
     [Header("Look")]
-    public float sensitivity = 2f;
-    public float pitchMin = -89f;
-    public float pitchMax = 89f;
+    [SerializeField] private float sensitivity = 2f;
+    [SerializeField] private float pitchMin = -89f;
+    [SerializeField] private float pitchMax = 89f;
 
     [Header("Move")]
-    public float minSpeed = 2f;
-    public float normalSpeed = 6f;
-    public float maxSpeed = 20f;
+    [SerializeField] private float minSpeed = 2f;
+    [SerializeField] private float normalSpeed = 6f;
+    [SerializeField] private float maxSpeed = 20f;
 
-    float yaw;
-    float pitch;
-    bool freelook;
+    private float yaw;
+    private float pitch;
+    private bool freelook;
 
     void Start()
     {
-        var e = transform.eulerAngles;
-        pitch = e.x;
-        yaw = e.y;
+        Vector3 euler = transform.eulerAngles;
+        pitch = euler.x;
+        yaw = euler.y;
     }
 
     void Update()
     {
-        // lock/unlock once 
         if (Input.GetMouseButtonDown(1))
         {
             freelook = true;
             Cursor.visible = false;
             Cursor.lockState = CursorLockMode.Locked;
         }
+
         if (Input.GetMouseButtonUp(1))
         {
             freelook = false;
@@ -40,41 +40,57 @@ public class FreeCamera : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
         }
 
-        if (!freelook) return;
+        if (!freelook)
+            return;
 
         Look();
         Move();
     }
 
-    void Look()
+    void OnDisable()
     {
-        float mx = Input.GetAxisRaw("Mouse X") * sensitivity;
-        float my = Input.GetAxisRaw("Mouse Y") * sensitivity;
+        // Make sure the cursor is restored if the object is disabled.
+        freelook = false;
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+    }
 
-        yaw += mx;
-        pitch -= my;
+    private void Look()
+    {
+        float mouseX = Input.GetAxisRaw("Mouse X") * sensitivity;
+        float mouseY = Input.GetAxisRaw("Mouse Y") * sensitivity;
+
+        yaw += mouseX;
+        pitch -= mouseY;
         pitch = Mathf.Clamp(pitch, pitchMin, pitchMax);
 
         transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
     }
 
-    void Move()
+    private void Move()
     {
         float speed = normalSpeed;
-        if (Input.GetKey(KeyCode.LeftShift)) speed = maxSpeed;
-        else if (Input.GetKey(KeyCode.LeftAlt)) speed = minSpeed;
 
-        // WASD in local space
-        float h = Input.GetAxisRaw("Horizontal");
-        float v = Input.GetAxisRaw("Vertical");
+        if (Input.GetKey(KeyCode.LeftShift))
+            speed = maxSpeed;
+        else if (Input.GetKey(KeyCode.LeftAlt))
+            speed = minSpeed;
 
-        Vector3 dir = (transform.right * h + transform.forward * v);
-        if (dir.sqrMagnitude > 1f) dir.Normalize(); // avoid faster diagonal
+        float horizontal = Input.GetAxisRaw("Horizontal");
+        float vertical = Input.GetAxisRaw("Vertical");
 
-        // vertical controls
-        if (Input.GetKey(KeyCode.E)) dir += Vector3.up;
-        if (Input.GetKey(KeyCode.Q)) dir += Vector3.down;
+        Vector3 direction = transform.right * horizontal + transform.forward * vertical;
 
-        transform.position += dir * speed * Time.deltaTime;
+        if (Input.GetKey(KeyCode.E))
+            direction += Vector3.up;
+
+        if (Input.GetKey(KeyCode.Q))
+            direction += Vector3.down;
+
+        // Stop diagonal movement from becoming faster.
+        if (direction.sqrMagnitude > 1f)
+            direction.Normalize();
+
+        transform.position += direction * speed * Time.deltaTime;
     }
 }

@@ -7,26 +7,29 @@ public class Chunk : MonoBehaviour
 {
     public Vector2Int chunkCoord { get; private set; }
 
-    MeshFilter filter;
-    MeshRenderer renderer;
-    Mesh mesh;
+    private MeshFilter filter;
+    private MeshRenderer renderer;
+    private Mesh mesh;
 
-    int vertexIndex;
+    private int vertexIndex;
 
-    readonly List<Vector3> vertices = new();
-    readonly List<Vector2> uvs = new();
-    List<int>[] submeshTris;
+    private readonly List<Vector3> vertices = new();
+    private readonly List<Vector2> uvs = new();
+    private List<int>[] submeshTris;
 
-    byte[,,] voxelMap;
-    World world;
+    private byte[,,] voxelMap;
+    private World world;
 
     void Awake()
     {
+        // Cache components once.
         filter = GetComponent<MeshFilter>();
         renderer = GetComponent<MeshRenderer>();
 
         mesh = new Mesh { name = "ChunkMesh" };
         mesh.indexFormat = IndexFormat.UInt32;
+        mesh.MarkDynamic();
+
         filter.sharedMesh = mesh;
 
         voxelMap = new byte[VoxelData.ChunkWidth, VoxelData.ChunkHeight, VoxelData.ChunkWidth];
@@ -46,13 +49,14 @@ public class Chunk : MonoBehaviour
         SetupMaterials();
         Regenerate();
     }
+
     public void Regenerate()
     {
         PopulateVoxelMap();
         BuildMesh();
     }
 
-    void SetupMaterials()
+    private void SetupMaterials()
     {
         int count = world.blockTypes.Length;
 
@@ -67,60 +71,39 @@ public class Chunk : MonoBehaviour
         renderer.sharedMaterials = mats;
     }
 
-    void PopulateVoxelMap()
+    private void PopulateVoxelMap()
     {
-        float scale = Mathf.Max(world.noiseScale, 0.0001f);
-
-        float offsetX = world.OffsetX;
-        float offsetZ = world.OffsetZ;
-
-        const byte GRASS = 2;
-        const byte Dirt = 1;
-        const byte Air = 0;
-
         for (int x = 0; x < VoxelData.ChunkWidth; x++)
         for (int z = 0; z < VoxelData.ChunkWidth; z++)
         {
+            // Convert local chunk coords to world coords so terrain stays continuous.
             int worldX = x + chunkCoord.x * VoxelData.ChunkWidth;
             int worldZ = z + chunkCoord.y * VoxelData.ChunkWidth;
 
-            // Large-scale terrain control
-            float macro = Mathf.PerlinNoise(
-                (worldX + world.OffsetX) * 0.005f,
-                (worldZ + world.OffsetZ) * 0.005f
-            );
-
-            float detail = world.SampleHeight01(worldX, worldZ);
-            float signedDetail = detail * 2f - 1f;
-            float macroHeight = Mathf.Lerp(-6f, 12f, macro);
-            float detailStrength = Mathf.Lerp(2f, 12f, macro);
-            float h = macroHeight + signedDetail * detailStrength;
-
-            int surfaceY = world.groundHeight + Mathf.RoundToInt(h);
+            float n = world.SampleHeight01(worldX, worldZ);
+            int surfaceY = world.groundHeight + Mathf.FloorToInt(n * world.heightMultiplier);
             surfaceY = Mathf.Clamp(surfaceY, 0, VoxelData.ChunkHeight - 1);
 
+            // Reset the whole column first.
             for (int y = 0; y < VoxelData.ChunkHeight; y++)
-            {
-                //reset blocks to air
-                voxelMap[x, y, z] = Air;
-            }
+                voxelMap[x, y, z] = (byte)BlockId.Air;
 
+            // Fill below the surface.
             for (int y = 0; y < surfaceY; y++)
-            {
-                voxelMap[x, y, z] = Dirt; // dirt
-            }
+                voxelMap[x, y, z] = (byte)BlockId.Dirt;
 
-             voxelMap[x, surfaceY, z] = GRASS;
-          }
+            // Top layer.
+            voxelMap[x, surfaceY, z] = (byte)BlockId.Grass;
+        }
     }
 
-    bool IsSolid(Vector3Int p)
+    private bool IsSolid(Vector3Int p)
     {
-        // Y outside world is always air
+        // Above or below the world counts as air.
         if (p.y < 0 || p.y >= VoxelData.ChunkHeight)
             return false;
 
-        // Inside this chunk: fast path
+        // Fast path for blocks inside this chunk.
         if (p.x >= 0 && p.x < VoxelData.ChunkWidth &&
             p.z >= 0 && p.z < VoxelData.ChunkWidth)
         {
@@ -128,15 +111,15 @@ public class Chunk : MonoBehaviour
             return world.blockTypes[id].isSolid;
         }
 
-        // Outside chunk in X/Z: query world
+        // If the neighbour is outside this chunk, ask the world.
         int worldX = p.x + chunkCoord.x * VoxelData.ChunkWidth;
         int worldZ = p.z + chunkCoord.y * VoxelData.ChunkWidth;
 
-        byte nid = world.GetBlockId(worldX, p.y, worldZ);
-        return world.blockTypes[nid].isSolid;
+        byte neighbourId = world.GetBlockId(worldX, p.y, worldZ);
+        return world.blockTypes[neighbourId].isSolid;
     }
 
-    void BuildMesh()
+    private void BuildMesh()
     {
         vertices.Clear();
         uvs.Clear();
@@ -150,7 +133,10 @@ public class Chunk : MonoBehaviour
                 for (int z = 0; z < VoxelData.ChunkWidth; z++)
                 {
                     var p = new Vector3Int(x, y, z);
-                    if (!IsSolid(p)) continue;
+
+                    if (!IsSolid(p))
+                        continue;
+
                     AddVoxel(p);
                 }
 
@@ -167,10 +153,10 @@ public class Chunk : MonoBehaviour
         mesh.RecalculateBounds();
     }
 
-    void AddVoxel(Vector3Int position)
+    private void AddVoxel(Vector3Int position)
     {
         byte id = voxelMap[position.x, position.y, position.z];
-        var t = submeshTris[id];
+        var triangles = submeshTris[id];
 
         for (int face = 0; face < 6; face++)
         {
@@ -192,13 +178,13 @@ public class Chunk : MonoBehaviour
             uvs.Add(VoxelData.voxelUvs[2]);
             uvs.Add(VoxelData.voxelUvs[3]);
 
-            t.Add(vertexIndex + 0);
-            t.Add(vertexIndex + 1);
-            t.Add(vertexIndex + 2);
+            triangles.Add(vertexIndex + 0);
+            triangles.Add(vertexIndex + 1);
+            triangles.Add(vertexIndex + 2);
 
-            t.Add(vertexIndex + 2);
-            t.Add(vertexIndex + 1);
-            t.Add(vertexIndex + 3);
+            triangles.Add(vertexIndex + 2);
+            triangles.Add(vertexIndex + 1);
+            triangles.Add(vertexIndex + 3);
 
             vertexIndex += 4;
         }
@@ -209,7 +195,9 @@ public class Chunk : MonoBehaviour
         if (x < 0 || x >= VoxelData.ChunkWidth ||
             y < 0 || y >= VoxelData.ChunkHeight ||
             z < 0 || z >= VoxelData.ChunkWidth)
-            return 0; // Air
+        {
+            return (byte)BlockId.Air;
+        }
 
         return voxelMap[x, y, z];
     }

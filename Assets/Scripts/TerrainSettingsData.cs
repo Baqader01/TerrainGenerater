@@ -6,13 +6,15 @@ public class TerrainSettingsData
 {
     public int version = 1;
 
+    public int worldSize;
+
     public int seed;
     public float noiseScale;
     public int groundHeight;
     public int heightMultiplier;
 
-    // store as string so enum order changes don’t break old saves
     public string noiseAlgorithm;
+    public string noiseStyle;
 
     public bool useFBM;
     public int octaves;
@@ -22,4 +24,8 @@ public class TerrainSettingsData
     public bool useDomainWarp;
     public float warpFrequency;
     public float warpAmplitude;
+
+    public float worleyFrequency;
+    public float worleyStrength;
+    public float worleyJitter;
 }
