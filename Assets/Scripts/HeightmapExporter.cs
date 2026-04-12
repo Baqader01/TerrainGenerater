@@ -1,10 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
-
-#if UNITY_EDITOR
 using UnityEditor;
-#endif
 
 public static class HeightmapExporter
 {
@@ -21,7 +18,6 @@ public static class HeightmapExporter
 
         string path;
 
-#if UNITY_EDITOR
         path = EditorUtility.SaveFilePanel(
             "Save Heightmap (PNG)",
             Application.dataPath,
@@ -31,13 +27,6 @@ public static class HeightmapExporter
 
         if (string.IsNullOrEmpty(path))
             return;
-#else
-        path = Path.Combine(
-            Application.persistentDataPath,
-            $"heightmap_{width}x{height}_{DateTime.Now:yyyyMMdd_HHmmss}.png"
-        );
-#endif
-
         var tex = new Texture2D(width, height, TextureFormat.RGB24, false, true)
         {
             wrapMode = TextureWrapMode.Clamp,
